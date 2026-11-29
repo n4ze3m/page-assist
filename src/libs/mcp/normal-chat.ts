@@ -447,6 +447,9 @@ export const runMcpNormalChatMode = async (
   let provisionalHistoryTitle: string | null = null
   let currentAssistantId = generateID()
   let finalAssistantText = ""
+  // Text streamed into the current assistant row so far. Cleared once the
+  // stream finishes, so it is only set when a response gets cut off.
+  let partialAssistantText = ""
 
   const syncMessages = (nextMessages: Message[]) => {
     uiMessages = nextMessages
@@ -460,6 +463,9 @@ export const runMcpNormalChatMode = async (
 
   const appendAssistantPlaceholder = () => {
     currentAssistantId = generateID()
+    // the new row starts empty: earlier text belongs to the row before it
+    finalAssistantText = ""
+    partialAssistantText = ""
     syncMessages([
       ...uiMessages,
       createAssistantMessage({
@@ -668,6 +674,7 @@ export const runMcpNormalChatMode = async (
             return
           }
 
+          partialAssistantText = text
           updateAssistantRow((currentMessage) => ({
             ...currentMessage,
             message: `${text}▋`,
@@ -676,6 +683,7 @@ export const runMcpNormalChatMode = async (
         }
       })
 
+      partialAssistantText = ""
       const fullText =
         toolLimitReached && !streamedText.trim()
           ? `Stopped after reaching the MCP tool-call limit (${maxToolRounds} rounds). You can raise this limit in Settings → MCP.`
@@ -1015,7 +1023,55 @@ export const runMcpNormalChatMode = async (
     return true
   } catch (error) {
     if (isAbortLikeError(error)) {
-      if (finalAssistantText.trim()) {
+      if (partialAssistantText.trim()) {
+        // Stopped while the answer was streaming: keep the text generated so
+        // far like a finished answer, so it stays in the chat and the model
+        // gets it as context for the next message.
+        const stoppedText = partialAssistantText
+        const reasoningTimeTaken = uiMessages.find(
+          (currentMessage) => currentMessage.id === currentAssistantId
+        )?.reasoning_time_taken
+        const assistantHistoryEntry = {
+          role: "assistant" as const,
+          createdAt: Date.now(),
+          content: stoppedText
+        }
+
+        updateAssistantRow((currentMessage) => ({
+          ...currentMessage,
+          message: stoppedText
+        }))
+        syncHistory([...historyWithUser, assistantHistoryEntry])
+
+        if (!temporaryChat && activeHistoryId) {
+          try {
+            await saveMessage({
+              history_id: activeHistoryId,
+              name: selectedModel,
+              role: "assistant",
+              content: stoppedText,
+              images: [],
+              source: [],
+              time: ++nextTimeOffset,
+              message_type: "normal",
+              reasoning_time_taken: reasoningTimeTaken
+            })
+
+            await updateChatHistoryCreatedAt(activeHistoryId)
+
+            if (provisionalHistoryTitle) {
+              generateTitleInBackground({
+                historyId: activeHistoryId,
+                model: selectedModel,
+                history: [...historyWithUser, assistantHistoryEntry],
+                provisionalTitle: provisionalHistoryTitle
+              })
+            }
+          } catch (saveError) {
+            console.error("Failed to save the stopped response:", saveError)
+          }
+        }
+      } else if (finalAssistantText.trim()) {
         updateAssistantRow((currentMessage) => ({
           ...currentMessage,
           message: finalAssistantText
