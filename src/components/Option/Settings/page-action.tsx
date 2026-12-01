@@ -34,6 +34,8 @@ export const PageActionSettings = () => {
     try {
       await setPageActionSystemPrompt(promptValue)
       message.success("Page Action system prompt saved.")
+    } catch {
+      message.error("Could not save the Page Action system prompt.")
     } finally {
       setPromptSaving(false)
     }
@@ -134,7 +136,8 @@ export const PageActionSettings = () => {
         </div>
         <span className="text-xs text-gray-500 dark:text-gray-400">
           Instructions sent to the model in Page Action mode. Edit to change how
-          it reads and acts on your pages.
+          it reads and acts on your pages. Changes to this prompt are saved in
+          this browser.
         </span>
         <Input.TextArea
           value={promptValue}
