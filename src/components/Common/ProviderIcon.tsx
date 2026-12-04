@@ -47,6 +47,7 @@ export const ProviderIcons = ({
     case "chrome":
       return <ChromeIcon className={className} />
     case "custom":
+    case "rapidmlx":
       return <CpuIcon className={className} />
     case "atlascloud":
       return <AtlasCloudIcon className={className} />
