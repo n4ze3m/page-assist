@@ -227,4 +227,10 @@ export const OAI_API_PROVIDERS: OAIApiProvider[] = [
     baseUrl: "https://inference.runanywhere.ai/v1",
     apiKeyUrl: "https://console.runanywhere.ai"
   },
+  {
+    label: "GenMagic",
+    value: "genmagic",
+    baseUrl: "https://genmagic.co/api/v1",
+    apiKeyUrl: "https://genmagic.co/get-api-key"
+  },
 ]
