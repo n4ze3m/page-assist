@@ -227,4 +227,10 @@ export const OAI_API_PROVIDERS: OAIApiProvider[] = [
     baseUrl: "https://inference.runanywhere.ai/v1",
     apiKeyUrl: "https://console.runanywhere.ai"
   },
+  {
+    label: "Brocoding",
+    value: "brocoding",
+    baseUrl: "https://brocod.ing/v1",
+    apiKeyUrl: "https://brocod.ing/keys"
+  },
 ]
