@@ -11,12 +11,23 @@
         "label": "اللغة",
         "placeholder": "اختر لغة"
       },
+      "forceRTL": {
+        "label": "استخدام التخطيط من اليمين إلى اليسار دائمًا"
+      },
       "darkMode": {
         "label": "تغيير المظهر",
         "options": {
           "light": "فاتح",
           "dark": "داكن"
         }
+      },
+      "defaultCopilotPrompt": {
+        "label": "الإرشاد الافتراضي للوحة الجانبية (Copilot)",
+        "placeholder": "اختر إرشادًا"
+      },
+      "defaultWebUIPrompt": {
+        "label": "الإرشاد الافتراضي لواجهة الويب",
+        "placeholder": "اختر إرشادًا"
       },
       "copilotResumeLastChat": {
         "label": "استئناف آخر محادثة عند فتح اللوحة الجانبية (كوبيلوت)"
@@ -48,8 +59,17 @@
       "openReasoning": {
         "label": "فتح التفكير المنطقي بشكل افتراضي"
       },
+      "defaultThinkingMode": {
+        "label": "إظهار حالة وضع التفكير في حقل الإدخال"
+      },
       "userChatBubble": {
         "label": "استخدام فقاعة الدردشة لرسائل المستخدم"
+      },
+      "hideChatScrollbar": {
+        "label": "إخفاء شريط تمرير المحادثة"
+      },
+      "enableQuoteReply": {
+        "label": "الرد على النص المحدد في رسائل المساعد"
       },
       "autoCopyResponseToClipboard": {
         "label": "نسخ الرد تلقائياً إلى الحافظة"
@@ -66,8 +86,64 @@
       "pasteLargeTextAsFile": {
         "label": "لصق النص الكبير كملف"
       },
+      "ocrLanguage": {
+        "label": "لغة OCR الافتراضية",
+        "placeholder": "اختر لغة OCR"
+      },
       "sidepanelTemporaryChat": {
         "label": "تمكين المحادثة المؤقتة في اللوحة الجانبية بشكل افتراضي"
+      },
+      "webuiTemporaryChat": {
+        "label": "تمكين المحادثة المؤقتة في واجهة الويب بشكل افتراضي"
+      },
+      "removeReasoningTagFromCopy": {
+        "label": "إزالة علامة التفكير من النص المنسوخ"
+      },
+      "youtubeAutoSummarize": {
+        "label": "إظهار زر «تلخيص» على مقاطع فيديو YouTube."
+      },
+      "hideReasoningWidget": {
+        "label": "إخفاء عنصر التفكير من رسائل الذكاء الاصطناعي"
+      },
+      "persistChatInput": {
+        "label": "الاحتفاظ بمحتوى حقل المحادثة (حفظ الرسائل غير المرسلة)"
+      },
+      "enableMessageQueue": {
+        "label": "تمكين قائمة انتظار الرسائل أثناء البث"
+      },
+      "optimizeQueueForSmallScreen": {
+        "label": "تحسين واجهة المحادثة للشاشات الصغيرة"
+      },
+      "tableTextWrap": {
+        "label": "تمكين التفاف النص في جداول Markdown"
+      },
+      "showMoreForLargeMessage": {
+        "label": "إظهار «عرض المزيد» في رسائل المستخدم الطويلة"
+      },
+      "showMessageTimestamp": {
+        "label": "إظهار وقت الرسالة"
+      },
+      "sidebarPosition": {
+        "label": "موضع الشريط الجانبي",
+        "options": {
+          "left": "اليسار",
+          "right": "اليمين"
+        }
+      },
+      "showMcpServersInChat": {
+        "label": "إظهار زر تبديل خوادم MCP في المحادثة"
+      },
+      "enableAgentWebSearch": {
+        "label": "استخدام بحث الويب عبر الوكيل (يقرر النموذج وقت البحث وجلب الصفحات)"
+      },
+      "mcpHumanInLoop": {
+        "label": "طلب الموافقة قبل تشغيل أدوات MCP"
+      },
+      "webFetchPrivateApproval": {
+        "label": "طلب التأكيد قبل أن يفتح جلب الويب عناوين الشبكة الخاصة"
+      },
+      "showProviderNameInModelList": {
+        "label": "إظهار اسم المزود في قائمة النماذج"
       }
     },
     "sidepanelRag": {
@@ -99,24 +175,47 @@
       "searxng": {
         "url": {
           "label": "رابط SearXNG"
+        },
+        "apiKey": {
+          "label": "مفتاح API لـ SearXNG (اختياري)",
+          "placeholder": "أدخل مفتاح API لـ SearXNG"
         }
       },
       "braveApi": {
         "label": "مفتاح واجهة برنامج Brave",
         "placeholder": "أدخل مفتاح واجهة برنامج Brave"
       },
+      "tavilyApi": {
+        "label": "مفتاح API لـ Tavily",
+        "placeholder": "أدخل مفتاح API لـ Tavily"
+      },
+      "exa": {
+        "label": "مفتاح API لـ Exa",
+        "placeholder": "أدخل مفتاح API لـ Exa"
+      },
       "googleDomain": {
         "label": "نطاق جوجل"
       },
       "searchOnByDefault": {
         "label": "تفعيل البحث على الإنترنت بشكل افتراضي"
+      },
+      "firecrawlAPIKey": {
+        "label": "مفتاح API لـ Firecrawl",
+        "placeholder": "أدخل مفتاح API لـ Firecrawl"
+      },
+      "domainFilter": {
+        "label": "قائمة تصفية النطاقات",
+        "description": "عرض النتائج من هذه النطاقات فقط",
+        "placeholder": "مثال: example.com"
+      },
+      "blockedDomains": {
+        "label": "النطاقات المحظورة",
+        "description": "استبعاد النتائج من هذه النطاقات",
+        "placeholder": "مثال: spam.com"
       }
     },
     "system": {
       "heading": "إعدادات النظام",
-      "storageSyncEnabled": {
-        "label": "تمكين مزامنة تخزين المتصفح (مزامنة الإعدادات عبر الأجهزة)"
-      },
       "deleteChatHistory": {
         "label": "إعادة تعيين النظام",
         "button": "إعادة تعيين الكل",
@@ -132,6 +231,24 @@
         "button": "استيراد البيانات",
         "success": "تم الاستيراد بنجاح",
         "error": "خطأ في الاستيراد"
+      },
+      "actionIcon": {
+        "label": "تعيين الإجراء الافتراضي عند النقر على أيقونة الإضافة"
+      },
+      "contextMenu": {
+        "label": "تعيين الإجراء الافتراضي للقائمة السياقية"
+      },
+      "fontSize": {
+        "label": "حجم الخط"
+      },
+      "webuiBtnSidePanel": {
+        "label": "إظهار زر واجهة الويب في اللوحة الجانبية"
+      },
+      "chatBackgroundImage": {
+        "label": "صورة خلفية المحادثة"
+      },
+      "storageSyncEnabled": {
+        "label": "تمكين مزامنة تخزين المتصفح (مزامنة الإعدادات عبر الأجهزة)"
       }
     },
     "tts": {
@@ -152,6 +269,9 @@
       },
       "ssmlEnabled": {
         "label": "تمكين SSML (لغة ترميز توليف الكلام)"
+      },
+      "responseSplitting": {
+        "label": "تقسيم الرد"
       },
       "removeReasoningTagTTS": {
         "label": "إزالة علامة التفكير من تحويل النص إلى كلام"
@@ -177,6 +297,7 @@
     "columns": {
       "name": "الاسم",
       "digest": "الملخص",
+      "nickname": "الاسم المستعار",
       "modifiedAt": "تم التعديل في",
       "size": "الحجم",
       "actions": "الإجراءات"
@@ -190,7 +311,8 @@
     },
     "tooltip": {
       "delete": "حذف النموذج",
-      "repull": "إعادة سحب النموذج"
+      "repull": "إعادة سحب النموذج",
+      "editNickname": "تعديل الاسم المستعار"
     },
     "confirm": {
       "delete": "هل أنت متأكد أنك تريد حذف هذا النموذج؟",
@@ -204,6 +326,8 @@
     "notification": {
       "pullModel": "جاري سحب النموذج",
       "pullModelDescription": "جاري سحب نموذج {{modelName}}. لمزيد من التفاصيل، تحقق من أيقونة الإضافة.",
+      "cancellingDownload": "جارٍ إلغاء التنزيل",
+      "cancellingDownloadDescription": "جارٍ إلغاء تنزيل النموذج...",
       "success": "نجاح",
       "error": "خطأ",
       "successDescription": "تم سحب النموذج بنجاح",
@@ -353,6 +477,133 @@
     "title": "إدارة البحث في الويب",
     "heading": "تكوين البحث في الويب"
   },
+  "mcpSettings": {
+    "title": "خوادم MCP",
+    "heading": "إدارة خوادم MCP",
+    "subheading": "أضف خوادم MCP عبر HTTP للمحادثة العادية، مع دعم مصادقة Bearer والترويسات المخصصة.",
+    "addBtn": "إضافة خادم MCP",
+    "humanInLoop": {
+      "label": "طلب الموافقة قبل تشغيل أدوات MCP",
+      "description": "يوصى به لخوادم MCP التي تملك صلاحيات كتابة أو آثارًا جانبية أخرى. لا يزال بإمكانك السماح بكل أداة على حدة أو تعطيلها أدناه.",
+      "enabledHint": "الموافقة اليدوية مفعّلة. ستطلب أدوات MCP الموافقة قبل تشغيلها.",
+      "disabledHint": "تعمل أدوات MCP دون موافقة افتراضيًا. فعّل هذا الخيار عندما يستطيع خادم MCP كتابة الملفات أو تعديل البيانات أو إرسال الرسائل أو إجراء تغييرات أخرى."
+    },
+    "maxToolRounds": {
+      "label": "الحد الأقصى لجولات استدعاء الأدوات لكل رسالة",
+      "description": "يمنع النموذج من استدعاء الأدوات في حلقة لا تنتهي. عند بلوغ الحد يُطلب من النموذج الإجابة بما لديه. ارفع الحد للمهام الطويلة متعددة الخطوات."
+    },
+    "table": {
+      "name": "الاسم",
+      "url": "URL",
+      "tools": "الأدوات المخزنة مؤقتًا",
+      "status": "التحقق",
+      "notValidated": "لم يتم التحقق بعد",
+      "toolsUnavailable": "لا توجد أدوات مخزنة مؤقتًا",
+      "auth": "المصادقة",
+      "enabled": "مفعّل",
+      "actions": "الإجراءات",
+      "toolName": "اسم الأداة",
+      "toolDescription": "الوصف"
+    },
+    "actions": {
+      "refreshTools": "تحديث الأدوات",
+      "enable": "تمكين",
+      "disable": "تعطيل"
+    },
+    "status": {
+      "ready_zero": "لا توجد أدوات متاحة",
+      "ready_one": "أداة واحدة متاحة",
+      "ready_two": "أداتان متاحتان",
+      "ready_few": "{{count}} أدوات متاحة",
+      "ready_many": "{{count}} أداةً متاحة",
+      "ready_other": "{{count}} أداة متاحة",
+      "failed": "تعذّر التحقق",
+      "notValidated": "لم يتم التحقق",
+      "lastChecked": "آخر فحص: {{value}}"
+    },
+    "auth": {
+      "none": "بدون مصادقة",
+      "bearer": "رمز Bearer"
+    },
+    "modal": {
+      "titleAdd": "إضافة خادم MCP",
+      "titleEdit": "تعديل خادم MCP",
+      "deleteConfirm": "هل تريد حذف {{name}}؟",
+      "name": {
+        "label": "اسم الخادم",
+        "placeholder": "خادم MCP الخاص بي",
+        "required": "الرجاء إدخال اسم الخادم"
+      },
+      "url": {
+        "label": "رابط الخادم",
+        "placeholder": "https://example.com/mcp",
+        "help": "لا تُدعم حاليًا إلا نقاط نهاية MCP من نوع Streamable HTTP عبر HTTP أو HTTPS.",
+        "required": "الرجاء إدخال رابط الخادم",
+        "invalid": "الرجاء إدخال رابط HTTP أو HTTPS صالح"
+      },
+      "transportNotice": {
+        "title": "دعم وسيلة النقل",
+        "description": "تدعم Page Assist خوادم MCP من نوع Streamable HTTP فقط. نقاط نهاية SSE القديمة مثل /sse أو /messages?sessionId=... غير مدعومة."
+      },
+      "auth": {
+        "label": "المصادقة"
+      },
+      "bearerToken": {
+        "label": "رمز Bearer",
+        "placeholder": "أدخل رمز Bearer",
+        "required": "الرجاء إدخال رمز Bearer"
+      },
+      "enabled": {
+        "label": "تمكين شامل"
+      },
+      "headers": {
+        "label": "ترويسات مخصصة",
+        "add": "إضافة ترويسة",
+        "key": {
+          "label": "مفتاح الترويسة",
+          "placeholder": "X-Request-ID"
+        },
+        "value": {
+          "label": "قيمة الترويسة",
+          "placeholder": "القيمة"
+        }
+      },
+      "validation": {
+        "title": "التحقق من الأدوات",
+        "help": "اتصل بخادم MCP واجلب الأدوات المتاحة وخزّنها مؤقتًا قبل الحفظ. يتوقع التحقق نقطة نهاية MCP من نوع Streamable HTTP.",
+        "button": "التحقق وتحميل الأدوات",
+        "availableTools": "الأدوات المتاحة",
+        "idle": "تحقق من هذا الخادم لتأكيد الاتصال وتحميل أدواته المتاحة.",
+        "stale": "تغيّرت تفاصيل الاتصال. تحقق مرة أخرى لتحديث الأدوات المخزنة مؤقتًا.",
+        "failed": "تعذّر التحقق من خادم MCP هذا.",
+        "success_zero": "تم التحقق بنجاح. لا توجد أدوات متاحة.",
+        "success_one": "تم التحقق بنجاح. أداة واحدة متاحة.",
+        "success_two": "تم التحقق بنجاح. أداتان متاحتان.",
+        "success_few": "تم التحقق بنجاح. {{count}} أدوات متاحة.",
+        "success_many": "تم التحقق بنجاح. {{count}} أداةً متاحة.",
+        "success_other": "تم التحقق بنجاح. {{count}} أداة متاحة.",
+        "syncedAt": "آخر مزامنة: {{value}}",
+        "saveHint": "سيؤدي الحفظ إلى التحقق من الإعدادات الحالية إذا كانت قائمة الأدوات المخزنة مؤقتًا قديمة أو مفقودة."
+      },
+      "submit": "حفظ خادم MCP",
+      "update": "تحديث خادم MCP"
+    },
+    "notification": {
+      "added": "تمت إضافة خادم MCP",
+      "updated": "تم تحديث خادم MCP",
+      "deleted": "تم حذف خادم MCP",
+      "validated_zero": "لم يتم تحميل أي أداة من MCP",
+      "validated_one": "تم تحميل أداة واحدة من MCP",
+      "validated_two": "تم تحميل أداتين من MCP",
+      "validated_few": "تم تحميل {{count}} أدوات من MCP",
+      "validated_many": "تم تحميل {{count}} أداةً من MCP",
+      "validated_other": "تم تحميل {{count}} أداة من MCP",
+      "toolsRefreshed": "تم تحديث أدوات {{name}}",
+      "validationFailedTitle": "تعذّر التحقق من MCP",
+      "storageBlockedTitle": "تعذّر على Page Assist حفظ البيانات",
+      "storageBlockedDescription": "لا يدعم وضع التصفح الخاص في Firefox حفظ البيانات في IndexedDB. الرجاء إدارة خوادم MCP من نافذة عادية."
+    }
+  },
   "about": {
     "title": "حول",
     "heading": "حول",
@@ -425,5 +676,11 @@
   },
   "chromeAiSettings": {
     "title": "إعدادات Chrome AI"
-  }
+  },
+  "memory": {
+    "enableMemoryTool": {
+      "label": "تمكين أداة الذاكرة"
+    }
+  },
+  "mermaid": "Mermaid"
 }

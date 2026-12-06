@@ -1,4 +1,4 @@
-{ 
+{
     "newChat": "محادثة جديدة",
     "selectAPrompt": "اختر موجهاً",
     "githubRepository": "مستودع GitHub",
@@ -21,8 +21,12 @@
             "group": "تنزيل",
             "text": "ملف نصي (.txt)",
             "markdown": "ماركداون (.md)",
-            "json": "ملف JSON (.json)"
+            "json": "ملف JSON (.json)",
+            "image": "صورة (.png)"
         },
         "share": "مشاركة"
-    }
+    },
+    "chatSaved": "تم حفظ المحادثة",
+    "temporaryChatSavedSuccessfully": "تم حفظ محادثتك المؤقتة بنجاح",
+    "failedToSaveTemporaryChat": "تعذّر حفظ المحادثة المؤقتة. الرجاء المحاولة مرة أخرى."
 }
