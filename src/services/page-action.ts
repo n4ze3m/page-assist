@@ -11,6 +11,7 @@ export const PAGE_ACTION_EXTENSION_ID = "ahpkcbabjpffhikhipbphbkfnhncbndf"
 export const PAGE_ACTION_SERVER_NAME = "Page Action"
 
 const storage = new Storage()
+const promptStorage = new Storage({ area: "local" })
 const ENABLED_KEY = "pageActionEnabled"
 const APPROVAL_KEY = "pageActionRequireApproval"
 const SYSTEM_PROMPT_KEY = "pageActionSystemPrompt"
@@ -174,7 +175,10 @@ export const setPageActionApprovalRequired = async (
 }
 
 export const getPageActionSystemPrompt = async (): Promise<string> => {
-  const value = await storage.get<string>(SYSTEM_PROMPT_KEY)
+  const localValue = await promptStorage.get<string>(SYSTEM_PROMPT_KEY)
+  // Until this browser saves a prompt, respect an existing synced value. An
+  // explicit local reset is empty, not absent, so it shadows the legacy value.
+  const value = localValue ?? (await storage.get<string>(SYSTEM_PROMPT_KEY))
   return value && value.trim().length > 0
     ? value
     : DEFAULT_PAGE_ACTION_SYSTEM_PROMPT
@@ -183,7 +187,9 @@ export const getPageActionSystemPrompt = async (): Promise<string> => {
 export const setPageActionSystemPrompt = async (
   value: string
 ): Promise<void> => {
-  await storage.set(SYSTEM_PROMPT_KEY, value)
+  // The bundled prompt and edits to it can exceed the sync per-item quota.
+  const override = value === DEFAULT_PAGE_ACTION_SYSTEM_PROMPT ? "" : value
+  await promptStorage.set(SYSTEM_PROMPT_KEY, override)
 }
 
 export const isPageActionServer = (
