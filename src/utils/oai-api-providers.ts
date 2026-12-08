@@ -227,4 +227,10 @@ export const OAI_API_PROVIDERS: OAIApiProvider[] = [
     baseUrl: "https://inference.runanywhere.ai/v1",
     apiKeyUrl: "https://console.runanywhere.ai"
   },
+  {
+    label: "TrueOpen",
+    value: "trueopen",
+    baseUrl: "https://llm.trueopen.ai/v1",
+    apiKeyUrl: "https://platform.trueopen.ai/keys"
+  }
 ]
