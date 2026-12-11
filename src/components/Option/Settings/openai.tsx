@@ -17,7 +17,6 @@ import {
   Upload
 } from "antd"
 import { useState } from "react"
-import { useWatch } from "antd/es/form/Form"
 import { useTranslation } from "react-i18next"
 import {
   addOpenAICofig,
@@ -217,16 +216,6 @@ export const OpenAIApp = () => {
     return false
   }
 
-  const baseUrl = useWatch("baseUrl", form)
-  if (!editingConfig && baseUrl && provider === "custom") {
-    const matchedProvider = OAI_API_PROVIDERS.find(
-      (p) => p.baseUrl.toLowerCase() === baseUrl.toLowerCase()
-    )
-    if (matchedProvider) {
-      setProvider(matchedProvider.value)
-    }
-  }
-
   const apiKeyUrl = OAI_API_PROVIDERS.find(
     (p) => p.value === provider
   )?.apiKeyUrl
@@ -257,6 +246,7 @@ export const OpenAIApp = () => {
                   }
                   form.resetFields()
                   setEditingConfig(null)
+                  setProvider("custom")
                   setOpen(true)
                 }}
                 className="inline-flex items-center justify-center rounded-md border border-transparent bg-black px-3 py-2 text-sm font-medium leading-4 text-white shadow-sm hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100 dark:focus:ring-gray-500 dark:focus:ring-offset-gray-100 disabled:opacity-50 w-full sm:w-auto">
@@ -382,11 +372,13 @@ export const OpenAIApp = () => {
             <Select
               value={provider}
               onSelect={(e) => {
-                const value = OAI_API_PROVIDERS.find((item) => item.value === e)
-                form.setFieldsValue({
-                  baseUrl: value?.baseUrl,
-                  name: value?.label
-                })
+                const preset = OAI_API_PROVIDERS.find((item) => item.value === e)
+                if (preset && e !== "custom") {
+                  form.setFieldsValue({
+                    name: preset.label,
+                    ...(preset.baseUrl ? { baseUrl: preset.baseUrl } : {})
+                  })
+                }
                 setProvider(e)
               }}
               filterOption={(input, option) => {
