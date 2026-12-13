@@ -1,3 +1,4 @@
+import { useStoreMessageOption } from "@/store/option"
 import React from "react"
 import { PlaygroundForm } from "./PlaygroundForm"
 import { PlaygroundChat } from "./PlaygroundChat"
@@ -121,7 +122,9 @@ const PlaygroundComponent = () => {
     }
     if (messages.length === 0) {
       const recentChat = await getRecentChatFromWebUI()
-      if (recentChat) {
+      // a prompt sent while the last chat was loading wins over the restore
+      const isStreaming = useStoreMessageOption.getState().streaming
+      if (recentChat && !isStreaming) {
         setHistoryId(recentChat.history.id)
         setHistory(formatToChatHistory(recentChat.messages))
         setMessages(formatToMessage(recentChat.messages))

@@ -56,6 +56,8 @@ import { pageActionChatMode } from "./chat-modes/pageActionChatMode"
 import { webMcpChatMode } from "./chat-modes/webMcpChatMode"
 import { tabChatMode } from "./chat-modes/tabChatMode"
 import { ChatDocuments } from "@/models/ChatTypes"
+import { createChatRun, resetChatSession } from "./utils/chatRun"
+import { isAbortLikeError } from "@/libs/mcp/errors"
 
 export const useMessage = () => {
   const {
@@ -132,6 +134,8 @@ export const useMessage = () => {
   }>({})
 
   const clearChat = () => {
+    // anything still finishing for the old chat must not write into the new one
+    resetChatSession()
     stopStreamingRequest()
     setMessages([])
     setHistory([])
@@ -156,16 +160,36 @@ export const useMessage = () => {
     setDocumentContext(null)
   }
 
-  const saveMessageOnSuccess = createSaveMessageOnSuccess(
-    temporaryChat,
-    setHistoryId as (id: string) => void
-  )
-  const saveMessageOnError = createSaveMessageOnError(
-    temporaryChat,
-    history,
-    setHistory,
-    setHistoryId as (id: string) => void
-  )
+  // State updates from one submitted prompt go through its run, so they are
+  // dropped if the user moves to another chat before the response finished.
+  const startChatRun = () => {
+    const run = createChatRun({
+      getHistoryId: () => useStoreMessage.getState().historyId,
+      setMessages,
+      setHistory,
+      setHistoryId,
+      setIsProcessing,
+      setStreaming,
+      setAbortController
+    })
+    const setRunHistoryId = run.setHistoryId as (id: string) => void
+
+    return {
+      ...run,
+      setHistoryId: setRunHistoryId,
+      saveMessageOnSuccess: createSaveMessageOnSuccess(
+        temporaryChat,
+        setRunHistoryId
+      ),
+      saveMessageOnError: createSaveMessageOnError(
+        temporaryChat,
+        history,
+        run.setHistory,
+        setRunHistoryId
+      )
+    }
+  }
+  type ChatRun = ReturnType<typeof startChatRun>
 
   const messagesRef = React.useRef(messages)
   const historyRef = React.useRef(history)
@@ -187,6 +211,7 @@ export const useMessage = () => {
   }, [historyId])
 
   const chatWithWebsiteMode = async (
+    run: ChatRun,
     message: string,
     image: string,
     isRegenerate: boolean,
@@ -195,6 +220,17 @@ export const useMessage = () => {
     signal: AbortSignal,
     embeddingSignal: AbortSignal
   ) => {
+    const {
+      setMessages,
+      setHistory,
+      setHistoryId,
+      setIsProcessing,
+      setStreaming,
+      setAbortController,
+      historyId,
+      saveMessageOnSuccess,
+      saveMessageOnError
+    } = run
     setStreaming(true)
     const url = await getOllamaURL()
     const userDefaultModelSettings = await getAllDefaultModelSettings()
@@ -548,6 +584,7 @@ export const useMessage = () => {
   }
 
   const visionChatMode = async (
+    run: ChatRun,
     message: string,
     image: string,
     isRegenerate: boolean,
@@ -555,6 +592,17 @@ export const useMessage = () => {
     history: ChatHistory,
     signal: AbortSignal
   ) => {
+    const {
+      setMessages,
+      setHistory,
+      setHistoryId,
+      setIsProcessing,
+      setStreaming,
+      setAbortController,
+      historyId,
+      saveMessageOnSuccess,
+      saveMessageOnError
+    } = run
     setStreaming(true)
     const url = await getOllamaURL()
 
@@ -806,6 +854,7 @@ export const useMessage = () => {
   }
 
   const normalChatMode = async (
+    run: ChatRun,
     message: string,
     image: string,
     isRegenerate: boolean,
@@ -814,6 +863,17 @@ export const useMessage = () => {
     signal: AbortSignal,
     images?: string[]
   ) => {
+    const {
+      setMessages,
+      setHistory,
+      setHistoryId,
+      setIsProcessing,
+      setStreaming,
+      setAbortController,
+      historyId,
+      saveMessageOnSuccess,
+      saveMessageOnError
+    } = run
     setStreaming(true)
     const url = await getOllamaURL()
 
@@ -1080,6 +1140,7 @@ export const useMessage = () => {
   }
 
   const searchChatMode = async (
+    run: ChatRun,
     message: string,
     image: string,
     isRegenerate: boolean,
@@ -1088,6 +1149,17 @@ export const useMessage = () => {
     signal: AbortSignal,
     images?: string[]
   ) => {
+    const {
+      setMessages,
+      setHistory,
+      setHistoryId,
+      setIsProcessing,
+      setStreaming,
+      setAbortController,
+      historyId,
+      saveMessageOnSuccess,
+      saveMessageOnError
+    } = run
     const url = await getOllamaURL()
     setStreaming(true)
     if (image.length > 0) {
@@ -1405,6 +1477,7 @@ export const useMessage = () => {
   }
 
   const presetChatMode = async (
+    run: ChatRun,
     message: string,
     image: string,
     isRegenerate: boolean,
@@ -1414,6 +1487,17 @@ export const useMessage = () => {
     messageType: string,
     images?: string[]
   ) => {
+    const {
+      setMessages,
+      setHistory,
+      setHistoryId,
+      setIsProcessing,
+      setStreaming,
+      setAbortController,
+      historyId,
+      saveMessageOnSuccess,
+      saveMessageOnError
+    } = run
     setStreaming(true)
     const url = await getOllamaURL()
 
@@ -1683,6 +1767,18 @@ export const useMessage = () => {
     chatType?: string
     docs?: ChatDocuments
   }) => {
+    const run = startChatRun()
+    const {
+      setMessages,
+      setHistory,
+      setHistoryId,
+      setIsProcessing,
+      setStreaming,
+      setAbortController,
+      historyId,
+      saveMessageOnSuccess,
+      saveMessageOnError
+    } = run
     let signal: AbortSignal
     if (!controller) {
       const newController = new AbortController()
@@ -1693,194 +1789,14 @@ export const useMessage = () => {
       signal = controller.signal
     }
 
-    if (chatType === "youtube") {
-      setChatMode("rag")
-      const newEmbeddingController = new AbortController()
-      let embeddingSignal = newEmbeddingController.signal
-      setEmbeddingController(newEmbeddingController)
-      await chatWithWebsiteMode(
-        message,
-        image,
-        isRegenerate,
-        chatHistory || messages,
-        memory || history,
-        signal,
-        embeddingSignal
-      )
-      return
-    }
-
-    if (messageType) {
-      await presetChatMode(
-        message,
-        image,
-        isRegenerate,
-        chatHistory || messages,
-        memory || history,
-        signal,
-        messageType,
-        images
-      )
-    } else {
-      const tabDocs = docs?.length > 0 ? docs : documentContext || []
-      if (tabDocs.length > 0 && chatMode === "normal") {
-        if (docs?.length > 0) {
-          setDocumentContext(
-            Array.from(new Set([...(documentContext || []), ...docs]))
-          )
-        }
-        setStreaming(true)
-        try {
-          await tabChatMode(
-            message,
-            image,
-            tabDocs,
-            isRegenerate,
-            chatHistory || messages,
-            memory || history,
-            signal,
-            {
-              selectedModel,
-              useOCR,
-              selectedSystemPrompt,
-              currentChatModelSettings,
-              setMessages,
-              saveMessageOnSuccess,
-              saveMessageOnError,
-              setHistory,
-              setIsProcessing,
-              setStreaming,
-              setAbortController,
-              historyId,
-              setHistoryId
-            }
-          )
-        } catch (e: any) {
-          notification.error({
-            message: t("error"),
-            description: e?.message || t("somethingWentWrong")
-          })
-          setIsProcessing(false)
-          setStreaming(false)
-        }
-        return
-      }
-      if (chatMode === "normal") {
-        const useAgentWebSearch = webSearch && enableAgentWebSearch
-        if (pageAction) {
-          await pageActionChatMode(
-            message,
-            image,
-            isRegenerate,
-            chatHistory || messages,
-            memory || history,
-            signal,
-            {
-              selectedModel,
-              useOCR,
-              selectedSystemPrompt,
-              currentChatModelSettings,
-              setMessages,
-              saveMessageOnSuccess,
-              saveMessageOnError,
-              setHistory,
-              setIsProcessing,
-              setStreaming,
-              setAbortController,
-              historyId,
-              setHistoryId,
-              images,
-              setActionInfo,
-              temporaryChat,
-              messageSource: "copilot",
-              requireMcpApproval: mcpHumanInLoop,
-              includeWebMcp: webMcp
-            }
-          )
-        } else if (webMcp) {
-          await webMcpChatMode(
-            message,
-            image,
-            isRegenerate,
-            chatHistory || messages,
-            memory || history,
-            signal,
-            {
-              selectedModel,
-              useOCR,
-              selectedSystemPrompt,
-              currentChatModelSettings,
-              setMessages,
-              saveMessageOnSuccess,
-              saveMessageOnError,
-              setHistory,
-              setIsProcessing,
-              setStreaming,
-              setAbortController,
-              historyId,
-              setHistoryId,
-              images,
-              setActionInfo,
-              temporaryChat,
-              messageSource: "copilot",
-              requireMcpApproval: mcpHumanInLoop
-            }
-          )
-        } else if (webSearch && !useAgentWebSearch) {
-          await searchChatMode(
-            message,
-            image,
-            isRegenerate || false,
-            messages,
-            memory || history,
-            signal,
-            images
-          )
-        } else {
-          await sharedNormalChatMode(
-            message,
-            image,
-            isRegenerate,
-            chatHistory || messages,
-            memory || history,
-            signal,
-            {
-              selectedModel,
-              useOCR,
-              selectedSystemPrompt,
-              currentChatModelSettings,
-              setMessages,
-              saveMessageOnSuccess,
-              saveMessageOnError,
-              setHistory,
-              setIsProcessing,
-              setStreaming,
-              setAbortController,
-              historyId,
-              setHistoryId,
-              images,
-              setActionInfo,
-              temporaryChat,
-              messageSource: "copilot",
-              requireMcpApproval: mcpHumanInLoop,
-              webSearchAsTool: useAgentWebSearch
-            }
-          )
-        }
-      } else if (chatMode === "vision") {
-        await visionChatMode(
-          message,
-          image,
-          isRegenerate,
-          chatHistory || messages,
-          memory || history,
-          signal
-        )
-      } else {
+    try {
+      if (chatType === "youtube") {
+        setChatMode("rag")
         const newEmbeddingController = new AbortController()
         let embeddingSignal = newEmbeddingController.signal
         setEmbeddingController(newEmbeddingController)
         await chatWithWebsiteMode(
+          run,
           message,
           image,
           isRegenerate,
@@ -1889,7 +1805,204 @@ export const useMessage = () => {
           signal,
           embeddingSignal
         )
+        return
       }
+
+      if (messageType) {
+        await presetChatMode(
+          run,
+          message,
+          image,
+          isRegenerate,
+          chatHistory || messages,
+          memory || history,
+          signal,
+          messageType,
+          images
+        )
+      } else {
+        const tabDocs = docs?.length > 0 ? docs : documentContext || []
+        if (tabDocs.length > 0 && chatMode === "normal") {
+          if (docs?.length > 0) {
+            setDocumentContext(
+              Array.from(new Set([...(documentContext || []), ...docs]))
+            )
+          }
+          setStreaming(true)
+          try {
+            await tabChatMode(
+              message,
+              image,
+              tabDocs,
+              isRegenerate,
+              chatHistory || messages,
+              memory || history,
+              signal,
+              {
+                selectedModel,
+                useOCR,
+                selectedSystemPrompt,
+                currentChatModelSettings,
+                setMessages,
+                saveMessageOnSuccess,
+                saveMessageOnError,
+                setHistory,
+                setIsProcessing,
+                setStreaming,
+                setAbortController,
+                historyId,
+                setHistoryId
+              }
+            )
+          } catch (e: any) {
+            notification.error({
+              message: t("error"),
+              description: e?.message || t("somethingWentWrong")
+            })
+            setIsProcessing(false)
+            setStreaming(false)
+          }
+          return
+        }
+        if (chatMode === "normal") {
+          const useAgentWebSearch = webSearch && enableAgentWebSearch
+          if (pageAction) {
+            await pageActionChatMode(
+              message,
+              image,
+              isRegenerate,
+              chatHistory || messages,
+              memory || history,
+              signal,
+              {
+                selectedModel,
+                useOCR,
+                selectedSystemPrompt,
+                currentChatModelSettings,
+                setMessages,
+                saveMessageOnSuccess,
+                saveMessageOnError,
+                setHistory,
+                setIsProcessing,
+                setStreaming,
+                setAbortController,
+                historyId,
+                setHistoryId,
+                images,
+                setActionInfo,
+                temporaryChat,
+                messageSource: "copilot",
+                requireMcpApproval: mcpHumanInLoop,
+                includeWebMcp: webMcp
+              }
+            )
+          } else if (webMcp) {
+            await webMcpChatMode(
+              message,
+              image,
+              isRegenerate,
+              chatHistory || messages,
+              memory || history,
+              signal,
+              {
+                selectedModel,
+                useOCR,
+                selectedSystemPrompt,
+                currentChatModelSettings,
+                setMessages,
+                saveMessageOnSuccess,
+                saveMessageOnError,
+                setHistory,
+                setIsProcessing,
+                setStreaming,
+                setAbortController,
+                historyId,
+                setHistoryId,
+                images,
+                setActionInfo,
+                temporaryChat,
+                messageSource: "copilot",
+                requireMcpApproval: mcpHumanInLoop
+              }
+            )
+          } else if (webSearch && !useAgentWebSearch) {
+            await searchChatMode(
+              run,
+              message,
+              image,
+              isRegenerate || false,
+              messages,
+              memory || history,
+              signal,
+              images
+            )
+          } else {
+            await sharedNormalChatMode(
+              message,
+              image,
+              isRegenerate,
+              chatHistory || messages,
+              memory || history,
+              signal,
+              {
+                selectedModel,
+                useOCR,
+                selectedSystemPrompt,
+                currentChatModelSettings,
+                setMessages,
+                saveMessageOnSuccess,
+                saveMessageOnError,
+                setHistory,
+                setIsProcessing,
+                setStreaming,
+                setAbortController,
+                historyId,
+                setHistoryId,
+                images,
+                setActionInfo,
+                temporaryChat,
+                messageSource: "copilot",
+                requireMcpApproval: mcpHumanInLoop,
+                webSearchAsTool: useAgentWebSearch
+              }
+            )
+          }
+        } else if (chatMode === "vision") {
+          await visionChatMode(
+            run,
+            message,
+            image,
+            isRegenerate,
+            chatHistory || messages,
+            memory || history,
+            signal
+          )
+        } else {
+          const newEmbeddingController = new AbortController()
+          let embeddingSignal = newEmbeddingController.signal
+          setEmbeddingController(newEmbeddingController)
+          await chatWithWebsiteMode(
+            run,
+            message,
+            image,
+            isRegenerate,
+            chatHistory || messages,
+            memory || history,
+            signal,
+            embeddingSignal
+          )
+        }
+      }
+    } catch (e: any) {
+      // a stop in a temporary chat is rethrown by the chat mode: not an error
+      if (!isAbortLikeError(e)) {
+        notification.error({
+          message: t("error"),
+          description: e?.message || t("somethingWentWrong")
+        })
+      }
+      setIsProcessing(false)
+      setStreaming(false)
     }
   }
 
