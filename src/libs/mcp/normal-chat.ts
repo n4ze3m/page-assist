@@ -450,6 +450,9 @@ export const runMcpNormalChatMode = async (
   // Text streamed into the current assistant row so far. Cleared once the
   // stream finishes, so it is only set when a response gets cut off.
   let partialAssistantText = ""
+  // Set once the prompt is saved and shown. Before that a failure leaves
+  // nothing on screen or in the database to reconcile.
+  let turnStarted = false
 
   const syncMessages = (nextMessages: Message[]) => {
     uiMessages = nextMessages
@@ -642,6 +645,7 @@ export const runMcpNormalChatMode = async (
       }
     }
 
+    turnStarted = true
     appendAssistantPlaceholder()
 
     let lcConversation: any[] = [...applicationChatHistory, humanMessage]
@@ -1022,73 +1026,87 @@ export const runMcpNormalChatMode = async (
     setStreaming(false)
     return true
   } catch (error) {
-    if (isAbortLikeError(error)) {
-      if (partialAssistantText.trim()) {
-        // Stopped while the answer was streaming: keep the text generated so
-        // far like a finished answer, so it stays in the chat and the model
-        // gets it as context for the next message.
-        const stoppedText = partialAssistantText
-        const reasoningTimeTaken = uiMessages.find(
-          (currentMessage) => currentMessage.id === currentAssistantId
-        )?.reasoning_time_taken
-        const assistantHistoryEntry = {
-          role: "assistant" as const,
-          createdAt: Date.now(),
-          content: stoppedText
-        }
+    const isAbort = isAbortLikeError(error)
 
-        updateAssistantRow((currentMessage) => ({
-          ...currentMessage,
-          message: stoppedText
-        }))
-        syncHistory([...historyWithUser, assistantHistoryEntry])
+    if (!turnStarted) {
+      if (isAbort) {
+        setIsProcessing(false)
+        setStreaming(false)
+        return true
+      }
+      throw error
+    }
 
-        if (!temporaryChat && activeHistoryId) {
-          try {
-            await saveMessage({
-              history_id: activeHistoryId,
-              name: selectedModel,
-              role: "assistant",
-              content: stoppedText,
-              images: [],
-              source: [],
-              time: ++nextTimeOffset,
-              message_type: "normal",
-              reasoning_time_taken: reasoningTimeTaken
-            })
-
-            await updateChatHistoryCreatedAt(activeHistoryId)
-
-            if (provisionalHistoryTitle) {
-              generateTitleInBackground({
-                historyId: activeHistoryId,
-                model: selectedModel,
-                history: [...historyWithUser, assistantHistoryEntry],
-                provisionalTitle: provisionalHistoryTitle
-              })
-            }
-          } catch (saveError) {
-            console.error("Failed to save the stopped response:", saveError)
-          }
-        }
-      } else if (finalAssistantText.trim()) {
-        updateAssistantRow((currentMessage) => ({
-          ...currentMessage,
-          message: finalAssistantText
-        }))
-      } else {
-        syncMessages(
-          uiMessages.filter((currentMessage) => currentMessage.id !== currentAssistantId)
-        )
+    // Stopped or failed (lost connection, provider error) part-way through.
+    // Either way keep the screen, the history and the saved chat in step, so
+    // the turn does not change or vanish on the next reload.
+    if (partialAssistantText.trim()) {
+      // Stopped while the answer was streaming: keep the text generated so
+      // far like a finished answer, so it stays in the chat and the model
+      // gets it as context for the next message.
+      const stoppedText = partialAssistantText
+      const reasoningTimeTaken = uiMessages.find(
+        (currentMessage) => currentMessage.id === currentAssistantId
+      )?.reasoning_time_taken
+      const assistantHistoryEntry = {
+        role: "assistant" as const,
+        createdAt: Date.now(),
+        content: stoppedText
       }
 
+      updateAssistantRow((currentMessage) => ({
+        ...currentMessage,
+        message: stoppedText
+      }))
+      syncHistory([...historyWithUser, assistantHistoryEntry])
+
+      if (!temporaryChat && activeHistoryId) {
+        try {
+          await saveMessage({
+            history_id: activeHistoryId,
+            name: selectedModel,
+            role: "assistant",
+            content: stoppedText,
+            images: [],
+            source: [],
+            time: ++nextTimeOffset,
+            message_type: "normal",
+            reasoning_time_taken: reasoningTimeTaken
+          })
+
+          await updateChatHistoryCreatedAt(activeHistoryId)
+
+          if (provisionalHistoryTitle) {
+            generateTitleInBackground({
+              historyId: activeHistoryId,
+              model: selectedModel,
+              history: [...historyWithUser, assistantHistoryEntry],
+              provisionalTitle: provisionalHistoryTitle
+            })
+          }
+        } catch (saveError) {
+          console.error("Failed to save the stopped response:", saveError)
+        }
+      }
+    } else if (finalAssistantText.trim()) {
+      updateAssistantRow((currentMessage) => ({
+        ...currentMessage,
+        message: finalAssistantText
+      }))
+    } else {
+      syncMessages(
+        uiMessages.filter((currentMessage) => currentMessage.id !== currentAssistantId)
+      )
+      // the prompt is saved and still on screen: keep it in the history too
+      if (uiHistory.length < historyWithUser.length) {
+        syncHistory(historyWithUser)
+      }
+    }
+
+    if (isAbort) {
       setIsProcessing(false)
       setStreaming(false)
       return true
-    }
-
-    if (error instanceof McpBootstrapError) {
-      throw error
     }
 
     throw error

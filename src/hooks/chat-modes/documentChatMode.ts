@@ -464,8 +464,14 @@ export const documentChatMode = async (
     })
 
     if (chatHistoryId) {
-      for (const file of newFiles) {
-        await addFileToSession(chatHistoryId, file)
+      // the turn is saved at this point, so a failure here must not reach
+      // the error handler below, which would save the turn a second time
+      try {
+        for (const file of newFiles) {
+          await addFileToSession(chatHistoryId, file)
+        }
+      } catch (fileError) {
+        console.error("Failed to save session files:", fileError)
       }
     }
 

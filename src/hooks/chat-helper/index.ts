@@ -52,12 +52,28 @@ export const saveMessageOnError = async ({
   // Use images array if available, otherwise wrap single image
   const imagesToSave = images && images.length > 0 ? images : (image ? [image] : [])
 
-  if (
+  const isAbort =
     e?.name === "AbortError" ||
     e?.message === "AbortError" ||
     e?.name?.includes("AbortError") ||
     e?.message?.includes("AbortError")
-  ) {
+
+  // The prompt and whatever was generated are already on screen, so they are
+  // saved for every kind of failure (stopped by the user, lost connection,
+  // provider error). Otherwise the screen and the saved chat drift apart and
+  // the turn disappears on the next reload. Only a stop counts as handled:
+  // for anything else null is returned so the caller still reports the error.
+  if (isContinue) {
+    // continuing rewrites the last response, it does not add a new turn
+    const nextHistory = [...history]
+    if (nextHistory.length > 0) {
+      nextHistory[nextHistory.length - 1] = {
+        ...nextHistory[nextHistory.length - 1],
+        content: botMessage
+      }
+    }
+    setHistory(nextHistory)
+  } else {
     setHistory([
       ...history,
       {
@@ -73,64 +89,29 @@ export const saveMessageOnError = async ({
         content: botMessage
       }
     ])
+  }
 
-    if (historyId) {
-      if (!isRegenerating && !isContinue) {
-        await saveMessage({
-          history_id: historyId,
-          name: selectedModel,
-          role: "user",
-          content: userMessage,
-          images: imagesToSave,
-          time: 1,
-          message_type,
-          documents
-        })
-      }
-
-      if (isContinue) {
-        console.log("Saving Last Message")
-        const lastMessage = await getLastChatHistory(historyId)
-        await updateMessage(historyId, lastMessage.id, botMessage)
-      } else {
-        await saveMessage({
-          history_id: historyId,
-          name: selectedModel,
-          role: "assistant",
-          content: botMessage,
-          images: [],
-          source: [],
-          time: 2,
-          message_type
-        })
-      }
-      await setLastUsedChatModel(historyId, selectedModel)
-      if (prompt_id || prompt_content) {
-        await setLastUsedChatSystemPrompt(historyId, {
-          prompt_content,
-          prompt_id
-        })
-      }
-
-      return historyId
-    } else {
-      const newHistoryId = await saveHistory(userMessage, false, message_source)
-      updatePageTitle(newHistoryId.title)
-      if (!isRegenerating) {
-        await saveMessage({
-          history_id: newHistoryId.id,
-          name: selectedModel,
-          role: "user",
-          content: userMessage,
-          images: imagesToSave,
-          time: 1,
-          message_type,
-          documents
-        })
-      }
-
+  if (historyId) {
+    if (!isRegenerating && !isContinue) {
       await saveMessage({
-        history_id: newHistoryId.id,
+        history_id: historyId,
+        name: selectedModel,
+        role: "user",
+        content: userMessage,
+        images: imagesToSave,
+        time: 1,
+        message_type,
+        documents
+      })
+    }
+
+    if (isContinue) {
+      console.log("Saving Last Message")
+      const lastMessage = await getLastChatHistory(historyId)
+      await updateMessage(historyId, lastMessage.id, botMessage)
+    } else {
+      await saveMessage({
+        history_id: historyId,
         name: selectedModel,
         role: "assistant",
         content: botMessage,
@@ -139,15 +120,54 @@ export const saveMessageOnError = async ({
         time: 2,
         message_type
       })
-      setHistoryId(newHistoryId.id)
-      await setLastUsedChatModel(newHistoryId.id, selectedModel)
-      if (prompt_id || prompt_content) {
-        await setLastUsedChatSystemPrompt(newHistoryId.id, {
-          prompt_content,
-          prompt_id
-        })
-      }
+    }
+    await setLastUsedChatModel(historyId, selectedModel)
+    if (prompt_id || prompt_content) {
+      await setLastUsedChatSystemPrompt(historyId, {
+        prompt_content,
+        prompt_id
+      })
+    }
 
+    return isAbort ? historyId : null
+  } else {
+    const newHistoryId = await saveHistory(userMessage, false, message_source)
+    updatePageTitle(newHistoryId.title)
+    if (!isRegenerating) {
+      await saveMessage({
+        history_id: newHistoryId.id,
+        name: selectedModel,
+        role: "user",
+        content: userMessage,
+        images: imagesToSave,
+        time: 1,
+        message_type,
+        documents
+      })
+    }
+
+    await saveMessage({
+      history_id: newHistoryId.id,
+      name: selectedModel,
+      role: "assistant",
+      content: botMessage,
+      images: [],
+      source: [],
+      time: 2,
+      message_type
+    })
+    setHistoryId(newHistoryId.id)
+    await setLastUsedChatModel(newHistoryId.id, selectedModel)
+    if (prompt_id || prompt_content) {
+      await setLastUsedChatSystemPrompt(newHistoryId.id, {
+        prompt_content,
+        prompt_id
+      })
+    }
+
+    // after a failed request the model is unlikely to answer a title
+    // request either, so the prompt stays as the title
+    if (isAbort) {
       generateTitleInBackground({
         historyId: newHistoryId.id,
         model: selectedModel,
@@ -166,12 +186,10 @@ export const saveMessageOnError = async ({
         ],
         provisionalTitle: newHistoryId.title
       })
-
-      return newHistoryId.id
     }
-  }
 
-  return historyId
+    return isAbort ? newHistoryId.id : null
+  }
 }
 
 export const saveMessageOnSuccess = async ({

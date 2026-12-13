@@ -20,6 +20,7 @@ import {
   createSaveMessageOnSuccess,
   createSaveMessageOnError
 } from "./utils/messageHelpers"
+import { createChatRun, resetChatSession } from "./utils/chatRun"
 import {
   createRegenerateLastMessage,
   createEditMessage,
@@ -160,6 +161,8 @@ export const useMessageOption = () => {
   }
 
   const clearChat = () => {
+    // anything still finishing for the old chat must not write into the new one
+    resetChatSession()
     stopStreamingRequest()
     navigate("/")
     setMessages([])
@@ -187,17 +190,6 @@ export const useMessageOption = () => {
       setTemporaryChat(true)
     }
   }
-
-  const saveMessageOnSuccess = createSaveMessageOnSuccess(
-    temporaryChat,
-    setHistoryId as (id: string) => void
-  )
-  const saveMessageOnError = createSaveMessageOnError(
-    temporaryChat,
-    history,
-    setHistory,
-    setHistoryId as (id: string) => void
-  )
 
   const validateBeforeSubmitFn = React.useCallback(
     () => validateBeforeSubmit(selectedModel, t),
@@ -236,22 +228,44 @@ export const useMessageOption = () => {
       signal = controller.signal
     }
 
+    // State updates from this prompt go through the run, so they are dropped
+    // if the user moves to another chat before the response has finished.
+    const run = createChatRun({
+      getHistoryId: () => useStoreMessageOption.getState().historyId,
+      setMessages,
+      setHistory,
+      setHistoryId,
+      setIsProcessing,
+      setStreaming,
+      setAbortController
+    })
+    const saveMessageOnSuccess = createSaveMessageOnSuccess(
+      temporaryChat,
+      run.setHistoryId as (id: string) => void
+    )
+    const saveMessageOnError = createSaveMessageOnError(
+      temporaryChat,
+      history,
+      run.setHistory,
+      run.setHistoryId as (id: string) => void
+    )
+
     const chatModeParams = {
       selectedModel,
       useOCR,
       selectedSystemPrompt,
       selectedKnowledge,
       currentChatModelSettings,
-      setMessages,
+      setMessages: run.setMessages,
       setIsSearchingInternet,
       saveMessageOnSuccess,
       saveMessageOnError,
-      setHistory,
-      setIsProcessing,
-      setStreaming,
-      setAbortController,
-      historyId,
-      setHistoryId,
+      setHistory: run.setHistory,
+      setIsProcessing: run.setIsProcessing,
+      setStreaming: run.setStreaming,
+      setAbortController: run.setAbortController,
+      historyId: run.historyId,
+      setHistoryId: run.setHistoryId as (id: string) => void,
       fileRetrievalEnabled,
       setActionInfo,
       webSearch,
@@ -360,8 +374,8 @@ export const useMessageOption = () => {
         message: t("error"),
         description: e?.message || t("somethingWentWrong")
       })
-      setIsProcessing(false)
-      setStreaming(false)
+      run.setIsProcessing(false)
+      run.setStreaming(false)
     }
   }
 

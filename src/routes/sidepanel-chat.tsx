@@ -1,3 +1,4 @@
+import { useStoreMessage } from "@/store"
 import {
   formatToChatHistory,
   formatToMessage,
@@ -87,7 +88,9 @@ const SidepanelChat = () => {
     }
     if (messages.length === 0) {
       const recentChat = await getRecentChatFromCopilot()
-      if (recentChat) {
+      // a prompt sent while the last chat was loading wins over the restore
+      const isStreaming = useStoreMessage.getState().streaming
+      if (recentChat && !isStreaming) {
         setHistoryId(recentChat.history.id)
         setHistory(formatToChatHistory(recentChat.messages))
         setMessages(formatToMessage(recentChat.messages))
