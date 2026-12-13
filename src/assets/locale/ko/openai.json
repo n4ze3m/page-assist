@@ -25,7 +25,8 @@
         "apiKey": {
             "label": "API 키",
             "required": "API 키는 필수 항목입니다.",
-            "placeholder": "API 키 입력"
+            "placeholder": "API 키 입력",
+            "create": "API 키 만들기"
         },
         "submit": "저장",
         "update": "업데이트",
