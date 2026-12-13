@@ -11,6 +11,9 @@
         "label": "언어",
         "placeholder": "언어 선택"
       },
+      "forceRTL": {
+        "label": "항상 오른쪽에서 왼쪽(RTL) 레이아웃 사용"
+      },
       "darkMode": {
         "label": "테마 변경",
         "options": {
@@ -62,6 +65,12 @@
       "userChatBubble": {
         "label": "사용자 메시지에 채팅 버블 사용"
       },
+      "hideChatScrollbar": {
+        "label": "채팅 스크롤바 숨기기"
+      },
+      "enableQuoteReply": {
+        "label": "AI 메시지에서 선택한 텍스트에 답장하기"
+      },
       "autoCopyResponseToClipboard": {
         "label": "응답 자동 클립보드 복사"
       },
@@ -111,6 +120,9 @@
       "showMoreForLargeMessage": {
         "label": "긴 사용자 메시지에 '더 보기' 표시"
       },
+      "showMessageTimestamp": {
+        "label": "메시지 시간 표시"
+      },
       "sidebarPosition": {
         "label": "사이드바 위치",
         "options": {
@@ -126,6 +138,9 @@
       },
       "mcpHumanInLoop": {
         "label": "MCP 도구 실행 전 승인 요구"
+      },
+      "webFetchPrivateApproval": {
+        "label": "웹 페이지 가져오기가 사설 네트워크 주소를 열기 전에 확인 요청"
       },
       "showProviderNameInModelList": {
         "label": "모델 목록에 공급자 이름 표시"
@@ -160,6 +175,10 @@
       "searxng": {
         "url": {
           "label": "SearXNG URL"
+        },
+        "apiKey": {
+          "label": "SearXNG API 키 (선택 사항)",
+          "placeholder": "SearXNG API 키를 입력하세요"
         }
       },
       "braveApi": {
@@ -468,6 +487,10 @@
       "description": "쓰기 권한이 있거나 기타 부수 효과가 있는 MCP 서버에 권장됩니다. 아래에서 개별 도구를 계속 허용하거나 비활성화할 수 있습니다.",
       "enabledHint": "휴먼 인 더 루프가 활성화되어 있습니다. MCP 도구는 실행 전에 승인을 요청합니다.",
       "disabledHint": "MCP 도구는 기본적으로 승인 없이 실행됩니다. MCP 서버가 파일을 쓰거나 데이터를 수정하거나 메시지를 보내거나 기타 변경을 할 수 있는 경우 이 옵션을 켜세요."
+    },
+    "maxToolRounds": {
+      "label": "메시지당 최대 도구 호출 횟수",
+      "description": "모델이 도구를 끝없이 반복 호출하지 않도록 막습니다. 한도에 도달하면 모델은 그때까지 얻은 정보로 답하도록 요청받습니다. 여러 단계를 거치는 긴 작업에는 값을 높이세요."
     },
     "table": {
       "name": "이름",
