@@ -11,6 +11,9 @@
         "label": "语言",
         "placeholder": "选择一种语言"
       },
+      "forceRTL": {
+        "label": "始终使用 RTL 布局"
+      },
       "darkMode": {
         "label": "更改主题",
         "options": {
@@ -53,6 +56,12 @@
       },
       "userChatBubble": {
         "label": "使用聊天气泡显示用户消息"
+      },
+      "hideChatScrollbar": {
+        "label": "隐藏聊天滚动条"
+      },
+      "enableQuoteReply": {
+        "label": "回复助手消息中选中的文本"
       },
       "autoCopyResponseToClipboard": {
         "label": "自动复制回复到剪贴板"
@@ -114,6 +123,9 @@
       "showMoreForLargeMessage": {
         "label": "为长用户消息显示「显示更多」"
       },
+      "showMessageTimestamp": {
+        "label": "显示消息时间戳"
+      },
       "sidebarPosition": {
         "label": "侧边栏位置",
         "options": {
@@ -129,6 +141,9 @@
       },
       "mcpHumanInLoop": {
         "label": "在运行 MCP 工具之前需要批准"
+      },
+      "webFetchPrivateApproval": {
+        "label": "网页抓取访问私有网络地址前先询问"
       },
       "showProviderNameInModelList": {
         "label": "在模型列表中显示提供商名称"
@@ -163,6 +178,10 @@
       "searxng": {
         "url": {
           "label": "SearXNG 网址"
+        },
+        "apiKey": {
+          "label": "SearXNG API 密钥（可选）",
+          "placeholder": "输入您的 SearXNG API 密钥"
         }
       },
       "braveApi": {
@@ -472,6 +491,10 @@
       "description": "推荐用于具有写入权限或其他副作用的 MCP 服务器。您仍然可以在下方允许或禁用单独的工具。",
       "enabledHint": "已启用人工干预。MCP 工具在运行之前会请求批准。",
       "disabledHint": "默认情况下 MCP 工具运行无需批准。当 MCP 服务器可以写入文件、修改数据、发送消息或进行其他更改时，请打开此选项。"
+    },
+    "maxToolRounds": {
+      "label": "每条消息的最大工具调用轮数",
+      "description": "防止模型无休止地调用工具。达到上限后，会要求模型用已获得的信息作答。多步骤的复杂任务可以调高此值。"
     },
     "table": {
       "name": "名称",
