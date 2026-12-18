@@ -230,5 +230,9 @@
             "waiting_result": "En attente de {{tool}} sur {{server}}"
         }
     },
-    "saveChat": "Enregistrer la conversation"
+    "saveChat": "Enregistrer la conversation",
+    "quoteReply": {
+        "reply": "Répondre",
+        "remove": "Supprimer la citation"
+    }
 }
