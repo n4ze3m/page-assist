@@ -11,6 +11,9 @@
         "label": "Langue",
         "placeholder": "Sélectionner une langue"
       },
+      "forceRTL": {
+        "label": "Toujours utiliser la disposition de droite à gauche (RTL)"
+      },
       "darkMode": {
         "label": "Changer de thème",
         "options": {
@@ -50,6 +53,12 @@
       },
       "userChatBubble": {
         "label": "Utiliser une bulle de discussion pour les messages de l'utilisateur"
+      },
+      "hideChatScrollbar": {
+        "label": "Masquer la barre de défilement du chat"
+      },
+      "enableQuoteReply": {
+        "label": "Répondre au texte sélectionné dans les messages de l'assistant"
       },
       "autoCopyResponseToClipboard": {
         "label": "Copier automatiquement la réponse dans le presse-papiers"
@@ -102,6 +111,9 @@
       "showMoreForLargeMessage": {
         "label": "Afficher « Voir plus » pour les longs messages utilisateur"
       },
+      "showMessageTimestamp": {
+        "label": "Afficher l'horodatage des messages"
+      },
       "sidebarPosition": {
         "label": "Position de la barre latérale",
         "options": {
@@ -126,6 +138,9 @@
       },
       "mcpHumanInLoop": {
         "label": "Exiger une approbation avant d'exécuter les outils MCP"
+      },
+      "webFetchPrivateApproval": {
+        "label": "Demander confirmation avant que la récupération web n'ouvre des adresses de réseau privé"
       },
       "showProviderNameInModelList": {
         "label": "Afficher le nom du fournisseur dans la liste des modèles"
@@ -160,6 +175,10 @@
       "searxng": {
         "url": {
           "label": "URL SearXNG"
+        },
+        "apiKey": {
+          "label": "Clé API SearXNG (facultatif)",
+          "placeholder": "Entrer votre clé API SearXNG"
         }
       },
       "braveApi": {
@@ -542,6 +561,10 @@
       "description": "Recommandé pour les serveurs MCP disposant d'autorisations d'écriture ou d'autres effets secondaires. Vous pouvez toujours autoriser ou désactiver des outils individuels ci-dessous.",
       "enabledHint": "L'intervention humaine est activée. Les outils MCP demanderont une approbation avant de s'exécuter.",
       "disabledHint": "Les outils MCP s'exécutent sans approbation par défaut. Activez cette option lorsqu'un serveur MCP peut écrire des fichiers, modifier des données, envoyer des messages ou effectuer d'autres modifications."
+    },
+    "maxToolRounds": {
+      "label": "Nombre maximal de séries d'appels d'outils par message",
+      "description": "Empêche un modèle d'appeler des outils en boucle sans fin. Lorsque la limite est atteinte, le modèle doit répondre avec ce dont il dispose. Augmentez-la pour les longues tâches en plusieurs étapes."
     },
     "table": {
       "name": "Nom",
