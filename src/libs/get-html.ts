@@ -285,27 +285,19 @@ const _fetchTranscriptYT = async () => {
   return transcript
 }
 
-export const fetchTranscriptYT = async () => {
-  return new Promise<string>((resolve) => {
-    browser.tabs
-      .query({ active: true, currentWindow: true })
-      .then(async (tabs) => {
-        const tab = tabs[0]
-        try {
-          const data = await browser.scripting.executeScript({
-            target: { tabId: tab.id },
-            func: _fetchTranscriptYT
-          })
-
-          if (data.length > 0) {
-            resolve(data[0].result)
-          }
-        } catch (e) {
-          console.error("error", e)
-          resolve("")
-        }
-      })
-  })
+export const fetchTranscriptYT = async (): Promise<string> => {
+  try {
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true })
+    if (tab?.id == null) return ""
+    const [data] = await browser.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: _fetchTranscriptYT
+    })
+    return data?.result ?? ""
+  } catch (e) {
+    console.error("error", e)
+    return ""
+  }
 }
 
 export const getDataFromCurrentTab = async () => {
@@ -438,17 +430,12 @@ export const getDataFromCurrentTab = async () => {
 export const getContentFromCurrentTab = async (isUsingVS: boolean) => {
   const data = await getDataFromCurrentTab()
 
- 
   if (isYoutubeLink(data.url)) {
-    console.log("Youtube link detected")
     const transcript = await fetchTranscriptYT()
-    console.log(transcript)
-    return {
-      ...data,
-      content: transcript
+    if (transcript.trim()) {
+      return { ...data, content: transcript }
     }
   }
-
 
   return data
 }
