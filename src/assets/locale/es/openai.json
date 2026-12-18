@@ -10,6 +10,7 @@
     },
     "modal": {
         "titleAdd": "Añadir Nuevo Proveedor",
+        "titleEdit": "Editar Proveedor",
         "name": {
             "label": "Nombre del Proveedor",
             "required": "El nombre del proveedor es obligatorio.",
@@ -24,7 +25,8 @@
         "apiKey": {
             "label": "Clave API",
             "required": "La clave API es obligatoria.",
-            "placeholder": "Introduce la clave API"
+            "placeholder": "Introduce la clave API",
+            "create": "Crear Clave API"
         },
         "submit": "Guardar",
         "update": "Actualizar",
@@ -34,7 +36,26 @@
             "subheading": "Por favor, selecciona los modelos de chat que quieres usar con este proveedor.",
             "success": "Nuevos modelos añadidos con éxito."
         },
-        "tipLMStudio": "Page Assist obtendrá automáticamente los modelos que hayas cargado en LM Studio. No necesitas añadirlos manualmente."
+        "tipLMStudio": "Page Assist obtendrá automáticamente los modelos que hayas cargado en LM Studio. No necesitas añadirlos manualmente.",
+        "vertex": {
+            "projectId": {
+                "label": "ID del Proyecto de Google Cloud",
+                "required": "Introduce el ID de tu proyecto de Google Cloud",
+                "placeholder": "my-gcp-project-123456"
+            },
+            "location": {
+                "label": "Ubicación / Región",
+                "required": "Selecciona una ubicación"
+            },
+            "serviceAccount": {
+                "label": "JSON de la Cuenta de Servicio",
+                "required": "Pega el JSON de tu cuenta de servicio o un token de acceso",
+                "help": "Sube el archivo de clave de tu cuenta de servicio o pega aquí su JSON. Se guarda localmente y se usa para generar tokens de acceso de corta duración en tu navegador. También puedes pegar directamente un token de acceso.",
+                "upload": "Subir archivo JSON",
+                "uploaded": "Cuenta de servicio cargada desde el archivo.",
+                "invalid": "Ese archivo no es un JSON válido."
+            }
+        }
     },
     "addSuccess": "Proveedor añadido con éxito.",
     "deleteSuccess": "Proveedor eliminado con éxito.",
@@ -64,6 +85,7 @@
         },
         "modal": {
             "title": "Añadir Modelo Personalizado",
+            "titleEdit": "Editar Modelo Personalizado",
             "form": {
                 "name": {
                     "label": "ID del Modelo",
@@ -102,4 +124,5 @@
                 "help": "Por favor ingrese la URL del avatar del modelo. Esta imagen se mostrará en la ventana de chat."
             }
         }
-    }}
+    }
+}

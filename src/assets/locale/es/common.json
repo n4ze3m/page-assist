@@ -5,6 +5,7 @@
     "saved": "Guardado",
     "cancel": "Cancelar",
     "retry": "Reintentar",
+    "loadMore": "Cargar más...",
     "share": {
         "tooltip": {
             "share": "Compartir"
@@ -75,6 +76,16 @@
                 "label": "Máximo de Tokens (num_predict)",
                 "placeholder": "Ingrese el valor máximo de Tokens (ej: 2048, 4096)"
             },
+            "thinking": {
+                "label": "Modo de Pensamiento (Ollama)",
+                "levels": {
+                    "off": "Desactivado",
+                    "on": "Activado",
+                    "low": "Esfuerzo de razonamiento bajo",
+                    "medium": "Esfuerzo de razonamiento medio",
+                    "high": "Esfuerzo de razonamiento alto"
+                }
+            },
             "seed": {
                 "label": "Semilla",
                 "placeholder": "Ingresar el valor de la semilla (ej: 1234)",
@@ -87,6 +98,40 @@
             "topP": {
                 "label": "Top P",
                 "placeholder": "Ingresar el valor de Top P (ej: 0.9, 0.95)"
+            },
+            "useMMap": {
+                "label": "useMmap"
+            },
+            "tfsZ": {
+                "label": "TFS-Z",
+                "placeholder": "ej: 1.0, 1.1"
+            },
+            "numKeep": {
+                "label": "Num Keep",
+                "placeholder": "ej: 256, 512"
+            },
+            "numThread": {
+                "label": "Num Thread",
+                "placeholder": "ej: 8, 16"
+            },
+            "useMlock": {
+                "label": "useMlock"
+            },
+            "reasoningEffort": {
+                "label": "Esfuerzo de Razonamiento",
+                "placeholder": "low, medium, high"
+            },
+            "minP": {
+                "label": "Min P",
+                "placeholder": "ej: 0.05"
+            },
+            "repeatPenalty": {
+                "label": "Penalización por Repetición",
+                "placeholder": "ej: 1.1, 1.2"
+            },
+            "repeatLastN": {
+                "label": "Repeat Last N",
+                "placeholder": "ej: 64, 128"
             },
             "numGpu": {
                 "label": "Num GPU",
@@ -104,9 +149,14 @@
         "summary": "Resumir",
         "explain": "Explicar",
         "rephrase": "Reformular",
-        "translate": "Traducir"
+        "translate": "Traducir",
+        "custom": "Personalizado"
     },
     "citations": "Citas",
+    "segmented": {
+        "ollama": "Modelos de Ollama",
+        "custom": "Modelos Personalizados"
+    },
     "downloadCode": "Descargar Código",
     "date": {
         "pinned": "Fijado",
@@ -131,18 +181,58 @@
             "older": "Eliminar todos los mensajes más antiguos"
         }
     },
+    "historiesDeleted": "Historiales eliminados: {{count}}",
+    "deleteHistoriesError": "Error al eliminar los historiales",
     "pin": "Fijar",
     "unpin": "Desfijar",
     "generationInfo": "Información de Generación",
     "sidebarChat": "Chat lateral",
     "reasoning": {
         "thinking": "Pensando....",
-        "thought": "Pensamiento por {{time}}"
+        "thought": "Pensamiento por {{time}}",
+        "title": "Proceso de Razonamiento",
+        "expand": "Mostrar razonamiento",
+        "collapse": "Ocultar razonamiento"
     },
+    "mermaid": "Mermaid",
+    "search": "Buscar",
+    "searchResults": "Resultados de la Búsqueda",
     "embeddingGen": "Creando embeddings, esto puede tardar un poco",
     "semanticSearch": "Realizando búsqueda semántica",
+    "newBranch": "Nueva Rama",
     "downloading": "Descargando",
+    "mcp": {
+        "tool": "herramienta",
+        "server": "servidor",
+        "toolRequestTitle": "Herramientas solicitadas",
+        "toolResultTitle": "Resultado de la herramienta",
+        "arguments": "Argumentos",
+        "output": "Salida",
+        "approvalRequired": "Se requiere aprobación",
+        "approvalPrompt": "Apruebe esta llamada a una herramienta MCP antes de que se ejecute.",
+        "approve": "Aprobar",
+        "reject": "Rechazar",
+        "rejectWithReason": "Rechazar con una nota",
+        "rejectionReasonPlaceholder": "Motivo del rechazo (opcional)",
+        "noOutput": "No se devolvió ninguna salida.",
+        "status": {
+            "success": "Éxito",
+            "error": "Error"
+        },
+        "action": {
+            "connecting": "Conectando con los servidores MCP",
+            "loading_tools": "Cargando herramientas MCP",
+            "awaiting_approval": "Esperando aprobación para ejecutar {{tool}} en {{server}}",
+            "calling_tool": "Llamando a {{tool}} en {{server}}",
+            "waiting_result": "Esperando a {{tool}} en {{server}}"
+        }
+    },
     "cancelPullingModel": {
         "confirm": "¿Está seguro de que desea cancelar la descarga? Esto detendrá el proceso de descarga. Según la documentación de Ollama, puede reiniciar desde donde lo dejó."
+    },
+    "saveChat": "Guardar Chat",
+    "quoteReply": {
+        "reply": "Responder",
+        "remove": "Quitar cita"
     }
 }
