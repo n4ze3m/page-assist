@@ -12,6 +12,7 @@ import {
   isSSMLEnabled,
   getSpeechPlaybackSpeed
 } from "@/services/tts"
+import { playAudioUntilStopped } from "@/utils/audio-playback"
 import { markdownToSSML } from "@/utils/markdown-to-ssml"
 import { generateSpeech } from "@/services/elevenlabs"
 import { sanitizeEmojis, splitMessageContent } from "@/utils/tts"
@@ -32,8 +33,15 @@ export const useTTS = () => {
   )
   const runRef = useRef(0)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const hosted = useRef<{
+    stopVersion: number
+    run: symbol | null
+    audio: HTMLAudioElement | null
+  }>({ stopVersion: 0, run: null, audio: null })
 
   const speak = async ({ utterance }: VoiceOptions) => {
+    const { stopVersion } = hosted.current
+    let hostedRun: symbol | undefined
     try {
       const voice = await getVoice()
       const provider = await getTTSProvider()
@@ -94,105 +102,69 @@ export const useTTS = () => {
           }
           window.speechSynthesis.speak(synthesisUtterance)
         }
-      } else if (provider === "elevenlabs") {
-        const apiKey = await getElevenLabsApiKey()
-        const modelId = await getElevenLabsModel()
-        const voiceId = await getElevenLabsVoiceId()
-        const sentences = splitMessageContent(utterance)
-        
-        if (!apiKey || !modelId || !voiceId) {
-          throw new Error("Missing ElevenLabs configuration")
+      } else if (
+        provider === "elevenlabs" ||
+        provider === "openai" ||
+        provider === "mistral"
+      ) {
+        if (hosted.current.stopVersion !== stopVersion) return
+        hostedRun = Symbol()
+        hosted.current.run = hostedRun
+        const previousAudio = hosted.current.audio
+        hosted.current.audio = null
+        previousAudio?.pause()
+
+        let generate: (text: string) => Promise<ArrayBuffer>
+        if (provider === "elevenlabs") {
+          const apiKey = await getElevenLabsApiKey()
+          const modelId = await getElevenLabsModel()
+          const voiceId = await getElevenLabsVoiceId()
+          if (!apiKey || !modelId || !voiceId) {
+            throw new Error("Missing ElevenLabs configuration")
+          }
+          generate = (text) => generateSpeech(apiKey, text, voiceId, modelId)
+        } else {
+          const request =
+            provider === "openai" ? generateOpenAITTS : generateMistralTTS
+          generate = (text) => request({ text })
         }
 
-        let nextAudioData: ArrayBuffer | null = null
-        let nextAudioPromise: Promise<ArrayBuffer> | null = null
+        if (hosted.current.run !== hostedRun) return
+        const sentences = splitMessageContent(utterance)
+        let nextAudio: Promise<ArrayBuffer | null> | undefined
 
         for (let i = 0; i < sentences.length; i++) {
           setIsSpeaking(true)
+          let data = await nextAudio
+          if (hosted.current.run !== hostedRun) return
+          data ??= await generate(sentences[i])
+          if (hosted.current.run !== hostedRun) return
 
-          let currentAudioData: ArrayBuffer
-          if (nextAudioData) {
-            currentAudioData = nextAudioData
-            nextAudioData = null
-          } else {
-            currentAudioData = await generateSpeech(apiKey, sentences[i], voiceId, modelId)
-          }
+          // Attach the rejection handler immediately: playback may stop
+          // before this optional prefetch is consumed.
+          nextAudio =
+            i + 1 < sentences.length
+              ? generate(sentences[i + 1]).catch((error) => {
+                  console.error(error)
+                  return null
+                })
+              : undefined
 
-          if (i < sentences.length - 1) {
-            nextAudioPromise = generateSpeech(apiKey, sentences[i + 1], voiceId, modelId)
-          }
-
-          const blob = new Blob([currentAudioData], { type: "audio/mpeg" })
+          const blob = new Blob([data], { type: "audio/mpeg" })
           const url = URL.createObjectURL(blob)
-          const audio = new Audio(url)
-          audio.playbackRate = playbackSpeed
-          setAudioElement(audio)
-
-          await Promise.all([
-            new Promise((resolve) => {
-              audio.onended = resolve
-              audio.play()
-            }),
-            nextAudioPromise?.then((data) => {
-              nextAudioData = data
-            }).catch(console.error) || Promise.resolve()
-          ])
-
-          URL.revokeObjectURL(url)
+          try {
+            const audio = new Audio(url)
+            audio.playbackRate = playbackSpeed
+            hosted.current.audio = audio
+            await playAudioUntilStopped(audio)
+          } finally {
+            if (hosted.current.run === hostedRun) hosted.current.audio = null
+            URL.revokeObjectURL(url)
+          }
+          if (hosted.current.run !== hostedRun) return
         }
 
         setIsSpeaking(false)
-        setAudioElement(null)
-      } else if (provider === "openai" || provider === "mistral") {
-        const sentences = splitMessageContent(utterance)
-        const generate =
-          provider === "openai" ? generateOpenAITTS : generateMistralTTS
-
-        let nextAudioData: ArrayBuffer | null = null
-        let nextAudioPromise: Promise<ArrayBuffer> | null = null
-
-        for (let i = 0; i < sentences.length; i++) {
-          setIsSpeaking(true)
-
-          let currentAudioData: ArrayBuffer
-          if (nextAudioData) {
-            currentAudioData = nextAudioData
-            nextAudioData = null
-          } else {
-            currentAudioData = await generate({
-              text: sentences[i]
-            })
-          }
-
-          // Start fetching next audio in parallel (if there's a next sentence)
-          if (i < sentences.length - 1) {
-            nextAudioPromise = generate({
-              text: sentences[i + 1]
-            })
-          }
-
-          // Play current audio
-          const blob = new Blob([currentAudioData], { type: "audio/mpeg" })
-          const url = URL.createObjectURL(blob)
-          const audio = new Audio(url)
-          audio.playbackRate = playbackSpeed
-          setAudioElement(audio)
-
-          await Promise.all([
-            new Promise((resolve) => {
-              audio.onended = resolve
-              audio.play()
-            }),
-            nextAudioPromise?.then((data) => {
-              nextAudioData = data
-            }).catch(console.error) || Promise.resolve()
-          ])
-
-          URL.revokeObjectURL(url)
-        }
-
-        setIsSpeaking(false)
-        setAudioElement(null)
       } else if (provider === "tiny-voca") {
         const voice = await getTinyVocaVoice()
         const runId = ++runRef.current
@@ -236,6 +208,7 @@ export const useTTS = () => {
         }
       }
     } catch (error) {
+      if (hostedRun && hosted.current.run !== hostedRun) return
       setIsSpeaking(false)
       setAudioElement(null)
       notification.error({
@@ -247,6 +220,15 @@ export const useTTS = () => {
 
   const cancel = () => {
     runRef.current++
+    hosted.current.stopVersion++
+    hosted.current.run = null
+    const hostedAudio = hosted.current.audio
+    hosted.current.audio = null
+    if (hostedAudio) {
+      hostedAudio.pause()
+      setIsSpeaking(false)
+      return
+    }
     if (audioRef.current) {
       audioRef.current.pause()
       audioRef.current = null
