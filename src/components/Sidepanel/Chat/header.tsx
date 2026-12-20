@@ -17,6 +17,8 @@ import { useTranslation } from "react-i18next"
 import { CurrentChatModelSettings } from "@/components/Common/Settings/CurrentChatModelSettings"
 import React from "react"
 import { useStorage } from "@plasmohq/storage/hook"
+import { useQuery } from "@tanstack/react-query"
+import { modelSelectQuery } from "@/components/Common/ModelSelect"
 import { PromptSelect } from "@/components/Common/PromptSelect"
 import { Sidebar } from "@/components/Option/Sidebar"
 import { BsIncognito } from "react-icons/bs"
@@ -55,6 +57,10 @@ export const SidepanelHeader = ({
     setTemporaryChat,
     selectedModel
   } = useMessage()
+  const { data: models } = useQuery({ ...modelSelectQuery, enabled: false })
+  const modelName =
+    models?.find((model) => model.model === selectedModel)?.nickname ||
+    selectedModel
   const { t } = useTranslation(["sidepanel", "common", "option"])
   const [openModelSettings, setOpenModelSettings] = React.useState(false)
   const [localSidebarOpen, setLocalSidebarOpen] = React.useState(false)
@@ -72,16 +78,25 @@ export const SidepanelHeader = ({
     <div
       data-istemporary-chat={temporaryChat}
       className=" px-3 justify-between bg-white dark:bg-[#1a1a1a] border-b border-gray-300 dark:border-gray-700 py-4 items-center absolute top-0 z-10 flex h-14 w-full data-[istemporary-chat='true']:bg-violet-100 data-[istemporary-chat='true']:border-violet-300 data-[istemporary-chat='true']:dark:bg-black data-[istemporary-chat='true']:dark:border-gray-700">
-      <div className="focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 flex items-center dark:text-white">
+      <div className="focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 flex min-w-0 items-center gap-1 me-2 dark:text-white">
         <img
-          className="h-6 w-auto"
+          className="h-6 w-auto shrink-0 max-[320px]:hidden"
           src={logoImage}
           alt={t("common:pageAssist")}
         />
-        <span className="ml-1 text-sm ">{t("common:pageAssist")}</span>
+        <div className="min-w-0">
+          <div className="truncate text-sm">{t("common:pageAssist")}</div>
+          {modelName && (
+            <div
+              title={modelName}
+              className="truncate text-xs text-gray-600 dark:text-gray-300">
+              {modelName}
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center space-x-3">
+      <div className="flex shrink-0 items-center gap-1.5 min-[380px]:gap-3">
         {webuiBtnSidePanel ? (
           <Tooltip title={t("tooltip.openwebui")}>
             <button
