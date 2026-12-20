@@ -30,6 +30,7 @@ export const SearchModeSettings = () => {
       perplexityApiKey: "",
       serplyApiKey: "",
       sofyaApiKey: "",
+      searchApiKey: "",
       domainFilterList: [] as string[],
       blockedDomainList: [] as string[]
     }
@@ -331,6 +332,30 @@ export const SearchModeSettings = () => {
                   required
                   className="w-full mt-4 sm:mt-0 sm:w-[200px]"
                   {...form.getInputProps("sofyaApiKey")}
+                />
+              </div>
+            </div>
+          </>
+        )}
+
+        {form.values.searchProvider === "searchapi" && (
+          <>
+            <div className="flex sm:flex-row flex-col space-y-4 sm:space-y-0 sm:justify-between">
+              <span className="text-gray-700 dark:text-neutral-50">
+                {t(
+                  "generalSettings.webSearch.searchApi.label",
+                  "SearchApi API Key"
+                )}
+              </span>
+              <div>
+                <Input.Password
+                  placeholder={t(
+                    "generalSettings.webSearch.searchApi.placeholder",
+                    "SearchApi API Key"
+                  )}
+                  required
+                  className="w-full mt-4 sm:mt-0 sm:w-[200px]"
+                  {...form.getInputProps("searchApiKey")}
                 />
               </div>
             </div>
