@@ -353,9 +353,15 @@ export class ChatOllama
                 )
             )
             for await (const chunk of stream) {
-                if (!chunk.done) {
-                    const responseMessage = chunk.message
-
+                const responseMessage = chunk.message
+                const content = responseMessage?.content ?? ""
+                // Ollama can send the entire assistant turn alongside the final stats.
+                if (
+                    !chunk.done ||
+                    content ||
+                    responseMessage?.thinking ||
+                    responseMessage?.tool_calls?.length
+                ) {
                     // Build tool_call_chunks if Ollama returned tool calls
                     const toolCallChunks = responseMessage.tool_calls?.map(
                         (tc, i) => ({
@@ -366,8 +372,6 @@ export class ChatOllama
                             id: crypto.randomUUID(),
                         })
                     )
-
-                    const content = responseMessage.content ?? ""
 
                     yield new ChatGenerationChunk({
                         text: content,
@@ -380,7 +384,8 @@ export class ChatOllama
                         }),
                     })
                     await runManager?.handleLLMNewToken(content)
-                } else {
+                }
+                if (chunk.done) {
                     yield new ChatGenerationChunk({
                         text: "",
                         message: new AIMessageChunk({ content: "" }),
