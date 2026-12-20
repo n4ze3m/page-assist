@@ -1,4 +1,16 @@
 import { defaultExtractContent } from "./default"
+import { extractPdfText } from "@/libs/pdf"
+
+const PDF_SIGNATURE = [0x25, 0x50, 0x44, 0x46, 0x2d] // "%PDF-"
+
+const isPdf = (response: Response, data: ArrayBuffer) => {
+  const contentType = response.headers.get("content-type")?.toLowerCase() ?? ""
+  if (contentType.includes("application/pdf")) {
+    return true
+  }
+  const start = new Uint8Array(data, 0, Math.min(data.byteLength, PDF_SIGNATURE.length))
+  return PDF_SIGNATURE.every((byte, i) => start[i] === byte)
+}
 
 export const extractReadabilityContent = async (
   url: string,
@@ -28,6 +40,12 @@ export const extractReadabilityContent = async (
     throw new Error(`Failed to fetch ${url}`)
   }
 
-  const html = await response.text()
+  const data = await response.arrayBuffer()
+  if (isPdf(response, data)) {
+    return extractPdfText(data)
+  }
+
+  // Same UTF-8 decoding that response.text() does.
+  const html = new TextDecoder().decode(data)
   return defaultExtractContent(html, url)
 }
