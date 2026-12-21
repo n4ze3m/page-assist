@@ -17,6 +17,18 @@ Page Assist supports MCP which allows your LLM to use external tools like search
 
 Once added, the server tools will be automatically fetched and cached.
 
+### Keyless Public Server Example
+
+To test remote Streamable HTTP tool discovery without setting up credentials, you can connect a public CORS-enabled endpoint with `Auth Type` set to `None` — for example, [Health Vietnam MCP](https://healthvietnam.com/mcp) (educational health reference, 12 read-only tools covering medical guides, 60 calculators, and 52 quiz methodologies; [repository](https://github.com/healthvietnam/healthvietnam.com)):
+
+- **Name:** `Health Vietnam`
+- **Server URL:** `https://healthvietnam.com/mcp`
+- **Auth Type:** `None`
+
+::: warning
+Tool arguments sent to any hosted remote MCP server leave your browser to that server's endpoint. Treat public servers as educational/reference tools and avoid submitting personally identifiable or sensitive health records.
+:::
+
 ## Human-in-the-Loop Approval
 
 You can enable `Require approval before running MCP tools` directly from `Settings > MCP Settings`.
