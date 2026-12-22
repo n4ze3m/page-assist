@@ -14,7 +14,6 @@ import {
   mergeReasoningContent
 } from "@/libs/reasoning"
 import { runMcpNormalChatMode } from "@/libs/mcp/normal-chat"
-import { McpBootstrapError } from "@/libs/mcp/errors"
 import { getModelNicknameByID } from "@/db/dexie/nickname"
 import { systemPromptFormatter } from "@/utils/system-message"
 
@@ -77,78 +76,41 @@ export const normalChatMode = async (
 ) => {
   console.log("Using normalChatMode")
   setStreaming(true)
-  try {
-    const handledByMcp = await runMcpNormalChatMode(
-      message,
-      image,
-      isRegenerate,
-      messages,
-      history,
-      signal,
-      {
-        selectedModel,
-        useOCR,
-        selectedSystemPrompt,
-        currentChatModelSettings,
-        setMessages,
-        setHistory,
-        setIsProcessing,
-        setStreaming,
-        setActionInfo: setActionInfo || (() => {}),
-        historyId,
-        setHistoryId,
-        uploadedFiles,
-        images,
-        temporaryChat,
-        requireMcpApproval,
-        messageSource,
-        webSearchAsTool,
-        extraMcpServers,
-        extraSystemPrompt,
-        normalizeMcpToolCallArgs
-      }
-    )
-
-    if (handledByMcp) {
-      return
+  // If the tool setup fails nothing from this prompt is on screen or saved
+  // yet, so the error is simply passed on to the caller to report.
+  const handledByMcp = await runMcpNormalChatMode(
+    message,
+    image,
+    isRegenerate,
+    messages,
+    history,
+    signal,
+    {
+      selectedModel,
+      useOCR,
+      selectedSystemPrompt,
+      currentChatModelSettings,
+      setMessages,
+      setHistory,
+      setIsProcessing,
+      setStreaming,
+      setActionInfo: setActionInfo || (() => {}),
+      historyId,
+      setHistoryId,
+      uploadedFiles,
+      images,
+      temporaryChat,
+      requireMcpApproval,
+      messageSource,
+      webSearchAsTool,
+      extraMcpServers,
+      extraSystemPrompt,
+      normalizeMcpToolCallArgs
     }
-  } catch (error) {
-    if (error instanceof McpBootstrapError) {
-      const processedImages = (images || []).map((currentImage) => {
-        if (currentImage.length > 0 && !currentImage.startsWith("data:image")) {
-          return `data:image/jpeg;base64,${currentImage.split(",")[1]}`
-        }
+  )
 
-        return currentImage
-      })
-      const imagesToSave =
-        processedImages.length > 0 ? processedImages : image ? [image] : []
-
-      const errorSave = await saveMessageOnError({
-        e: error,
-        botMessage: "",
-        history,
-        historyId,
-        image: imagesToSave.length > 0 ? imagesToSave[0] : "",
-        images: imagesToSave,
-        selectedModel,
-        setHistory,
-        setHistoryId,
-        userMessage: message,
-        isRegenerating: isRegenerate,
-        message_source: messageSource
-      })
-
-      if (!errorSave) {
-        throw error
-      }
-
-      setIsProcessing(false)
-      setStreaming(false)
-      return
-    }
-
-    throw error
+  if (handledByMcp) {
+    return
   }
   const url = await getOllamaURL()
   let promptId: string | undefined = selectedSystemPrompt

@@ -4,6 +4,8 @@ Page Assist supports OpenAI Compatible API endpoints. You can use any OpenAI Com
 
 By default, Page Assist supports the following OpenAI Compatible API endpoints:
 
+- AIHubMix
+- Atlas Cloud
 - LLaMA.cpp
 - LM Studio
 - Llamafile
@@ -35,7 +37,13 @@ By default, Page Assist supports the following OpenAI Compatible API endpoints:
 - MiniMax
 - XiaomiMimo
 - Evolink
+- WebWright
+- Wally
+- TrueOpen
 
+::: info
+Want your provider added to this list? Please contact us at [add-provider@pageassist.xyz](mailto:add-provider@pageassist.xyz) before opening a pull request, and offer credits so we can try the platform.
+:::
 
 ## Adding OpenAI Compatible API
 

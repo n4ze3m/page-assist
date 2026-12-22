@@ -38,14 +38,16 @@ Checkout the Demo (v1.0.0):
 <table>
   <tr>
     <td align="center" width="200">
-      <a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=page-assist">
-        <img src="https://www.atlascloud.ai/logo.svg" alt="Atlas Cloud" height="60" />
+      <a href="https://aihubmix.com/?aff=N9Wa">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/sponsors/aihubmix-dark.svg" />
+          <img src="assets/sponsors/aihubmix-light.svg" alt="AIHubMix" width="180" />
+        </picture>
       </a>
     </td>
     <td>
-      <a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=page-assist"><b>Atlas Cloud</b></a> is a full-modal AI inference platform that gives developers a single AI API to access video generation, image generation, and LLM APIs. Instead of managing multiple vendor integrations, you connect once and get unified access to 300+ curated models across all modalities.
-      <br/><br/>
-      Check out <a href="https://www.atlascloud.ai/console/coding-plan?utm_source=github&utm_medium=link&utm_campaign=page-assist">Atlas Cloud's coding plan</a> for more budget-friendly API access.
+      <b>Your local AI, complemented by leading cloud models.</b><br />
+      Use Ollama for local AI, and switch to <a href="https://aihubmix.com/?aff=N9Wa"><b>AIHubMix</b></a> in Page Assist whenever you need models like Claude, GPT, or Gemini.
     </td>
   </tr>
 </table>
@@ -196,6 +198,10 @@ You learn more about the privacy policy [here](PRIVACY.md).
 ## Contributing
 
 Contributions are welcome. If you have any feature requests, bug reports, or questions, feel free to create an issue.
+
+### Adding a Provider
+
+If you want your provider added to Page Assist, please don't open a pull request. Instead, email [add-provider@pageassist.xyz](mailto:add-provider@pageassist.xyz) and offer credits so we can try the platform.
 
 ## Support
 

@@ -33,6 +33,9 @@ import { CanopyWaveIcon } from "../Icons/CanopyWaveIcon"
 import { MiniMaxIcon } from "../Icons/MiniMaxIcon"
 import { XiaomiMimoIcon } from "../Icons/XiaomiMimo"
 import { EvolinkIcon } from "../Icons/EvolinkIcon"
+import { AIHubMixIcon } from "../Icons/AIHubMix"
+import { WallyIcon } from "../Icons/WallyIcon"
+import { TrueOpenIcon } from "../Icons/TrueOpenIcon"
 
 export const ProviderIcons = ({
   provider,
@@ -54,6 +57,12 @@ export const ProviderIcons = ({
       return <GroqMonoIcon className={className} />
     case "lmstudio":
       return <LMStudioIcon className={className} />
+    // No llmman mark available, so fall back to the same neutral icon as
+    // "custom" rather than the default branch, which would show another
+    // provider's logo.
+    case "api-route":
+    case "llmman":
+      return <CpuIcon className={className} />
     case "openai":
       return <OpenAiIcon className={className} />
     case "together":
@@ -114,6 +123,17 @@ export const ProviderIcons = ({
       return <XiaomiMimoIcon className={className} />
     case "evolink":
       return <EvolinkIcon className={className} />
+    case "aihubmix":
+      return <AIHubMixIcon className={className} />
+    // No WebWright brand mark is available yet, so fall back to the same
+    // neutral icon as "custom" rather than the default branch, which would
+    // show another provider's logo.
+    case "webwright":
+      return <CpuIcon className={className} />
+    case "wally":
+      return <WallyIcon className={className} />
+    case "trueopen":
+      return <TrueOpenIcon className={className} />
     default:
       return <OllamaIcon className={className} />
   }

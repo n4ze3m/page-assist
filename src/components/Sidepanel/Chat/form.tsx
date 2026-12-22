@@ -25,8 +25,17 @@ import {
 import { useTranslation } from "react-i18next"
 import { ModelSelect } from "@/components/Common/ModelSelect"
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition"
-import { PiGlobeX, PiGlobe, PiCursorClick } from "react-icons/pi"
+import {
+  PiGlobeX,
+  PiGlobe,
+  PiCursorClick,
+  PiPlugsConnected
+} from "react-icons/pi"
 import { useStoreMessageOption } from "@/store/option"
+import {
+  inspectCurrentPageWebMcpTools,
+  isWebMcpAvailable
+} from "@/services/webmcp"
 import {
   cachePageActionTools,
   isPageActionInstalled,
@@ -42,6 +51,9 @@ import { useStoreChatModelSettings } from "~/store/model"
 import { getVariable } from "@/utils/select-variable"
 import { useMessageQueue } from "@/hooks/useMessageQueue"
 import { QueuedMessagesList } from "@/components/Common/QueuedMessagesList"
+import { QuotedReplyChip } from "@/components/Common/Playground/QuotedReplyChip"
+import { useQuoteReply } from "@/store/quote"
+import { formatQuotedReply } from "@/utils/quote-reply"
 import { McpServerToggle } from "@/components/Common/McpServerToggle"
 import { useTabMentions } from "~/hooks/useTabMentions"
 import { MentionsDropdown } from "@/components/Option/Playground/MentionsDropdown"
@@ -193,8 +205,50 @@ export const SidepanelForm = ({ dropedFile }: Props) => {
     temporaryChat
   } = useMessage()
 
-  const { pageAction, setPageAction } = useStoreMessageOption()
+  const { pageAction, setPageAction, webMcp, setWebMcp } =
+    useStoreMessageOption()
   const [pageActionMasterEnabled] = useStorage("pageActionEnabled", true)
+  const [webMcpMasterEnabled] = useStorage("webMcpEnabled", true)
+
+  const handleFormWebMcp = async (checked: boolean) => {
+    if (!checked) {
+      setWebMcp(false)
+      return
+    }
+
+    let toolCount = 0
+    let supported = false
+    try {
+      const inspection = await inspectCurrentPageWebMcpTools()
+      supported = inspection.supported
+      toolCount = inspection.tools.length
+    } catch {
+      supported = false
+    }
+
+    if (!supported || toolCount === 0) {
+      const isDark = document.documentElement.classList.contains("dark")
+      Modal.info({
+        title: "No WebMCP tools on this page",
+        content: supported
+          ? "This page supports WebMCP but has not registered any tools yet. Try again once the page finishes loading."
+          : "This page does not publish WebMCP tools. WebMCP needs Chrome 150 or later, and the site has to opt in.",
+        okText: "Got it",
+        okButtonProps: {
+          className:
+            "!bg-black !text-white dark:!bg-white dark:!text-black !border-none hover:!opacity-90"
+        },
+        ...(isDark && {
+          styles: { content: { backgroundColor: "#262626" } },
+          className:
+            "[&_.ant-modal-confirm-title]:!text-white [&_.ant-modal-confirm-content]:!text-gray-300"
+        })
+      })
+      return
+    }
+
+    setWebMcp(true)
+  }
 
   const handleFormPageAction = async (checked: boolean) => {
     if (!checked) {
@@ -356,6 +410,15 @@ export const SidepanelForm = ({ dropedFile }: Props) => {
     }
   }, [useCompactActions])
 
+  const quotedText = useQuoteReply((state) => state.quotedText)
+  const clearQuotedText = useQuoteReply((state) => state.clearQuotedText)
+
+  React.useEffect(() => {
+    if (quotedText) {
+      textAreaFocus()
+    }
+  }, [quotedText])
+
   const sendFormValue = async (value: {
     message: string
     image: string
@@ -363,6 +426,7 @@ export const SidepanelForm = ({ dropedFile }: Props) => {
   }) => {
     if (
       value.message.trim().length === 0 &&
+      !quotedText &&
       (!value.images || value.images.length === 0) &&
       selectedDocuments.length === 0
     ) {
@@ -374,8 +438,11 @@ export const SidepanelForm = ({ dropedFile }: Props) => {
       return
     }
 
+    const outgoingMessage = formatQuotedReply(quotedText, value.message)
+
     form.reset()
     clearSelectedDocuments()
+    clearQuotedText()
     if (persistChatInput) {
       setPersistedMessage("")
     }
@@ -384,7 +451,7 @@ export const SidepanelForm = ({ dropedFile }: Props) => {
     await sendMessage({
       image: value.images && value.images.length > 0 ? value.images[0] : "",
       images: value.images,
-      message: value.message.trim(),
+      message: outgoingMessage,
       docs: selectedDocuments.map((doc) => ({
         type: "tab",
         tabId: doc.id,
@@ -404,10 +471,11 @@ export const SidepanelForm = ({ dropedFile }: Props) => {
 
     if (enableMessageQueue && streaming) {
       const enqueued = enqueueMessage({
-        message: value.message,
+        message: formatQuotedReply(quotedText, value.message),
         images: value.images || []
       })
       if (enqueued) {
+        clearQuotedText()
         form.setFieldValue("message", "")
         form.setFieldValue("images", [])
         if (persistChatInput) {
@@ -647,6 +715,7 @@ export const SidepanelForm = ({ dropedFile }: Props) => {
                 />
               </div>
             )}
+            <QuotedReplyChip />
             {form.values.images && form.values.images.length > 0 && (
               <div className="p-2 border-b border-gray-200 dark:border-[#404040]">
                 <div className="flex flex-wrap gap-2">
@@ -850,6 +919,26 @@ export const SidepanelForm = ({ dropedFile }: Props) => {
                                 <PiCursorClick
                                   className={`h-4 w-4 ${
                                     pageAction
+                                      ? "text-blue-600 dark:text-blue-400"
+                                      : "text-[#404040] dark:text-gray-400"
+                                  }`}
+                                />
+                              </button>
+                            </Tooltip>
+                          )}
+                        {chatMode !== "vision" &&
+                          isWebMcpAvailable() &&
+                          webMcpMasterEnabled && (
+                            <Tooltip title="Page tools (WebMCP)">
+                              <button
+                                type="button"
+                                onClick={() => handleFormWebMcp(!webMcp)}
+                                className={`inline-flex items-center gap-2 ${
+                                  chatMode === "rag" ? "hidden" : "block"
+                                }`}>
+                                <PiPlugsConnected
+                                  className={`h-4 w-4 ${
+                                    webMcp
                                       ? "text-blue-600 dark:text-blue-400"
                                       : "text-[#404040] dark:text-gray-400"
                                   }`}

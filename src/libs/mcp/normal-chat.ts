@@ -7,17 +7,20 @@ import {
 import { pageAssistModel } from "@/models"
 import { ChatDocuments } from "@/models/ChatTypes"
 import { getOllamaURL, systemPromptForNonRagOption } from "@/services/ollama"
-import { generateTitle } from "@/services/title"
+import { generateTitleInBackground } from "@/services/title"
 import { type ChatHistory, type Message } from "@/store/option"
 import { generateHistory } from "@/utils/generate-history"
 import { humanMessageFormatter } from "@/utils/human-message"
 import { systemPromptFormatter } from "@/utils/system-message"
 import { getMemoriesAsContext } from "@/db/dexie/memory"
 import { useStoreMessageOption } from "@/store/option"
-import { AIMessage, ToolMessage } from "@langchain/core/messages"
+import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages"
 import { concat } from "@langchain/core/utils/stream"
 import { getConfiguredMcpServers, createMcpClient } from "./client"
-import { McpServer } from "./types"
+import { getMcpMaxToolRounds, getWebFetchPrivateApproval } from "./limits"
+import { McpServer, McpToolExecutionMode } from "./types"
+import { updateMcpServer } from "@/db/dexie/mcp"
+import { isWebMcpServer, setWebMcpToolMode } from "@/services/webmcp"
 import {
   McpBootstrapError,
   getMcpErrorMessage,
@@ -29,7 +32,6 @@ import {
   saveHistory,
   saveMessage,
   updateChatHistoryCreatedAt,
-  updateHistory,
   updateLastUsedModel,
   updateLastUsedPrompt
 } from "@/db/dexie/helpers"
@@ -43,6 +45,10 @@ import {
 import { createMemoryTool, isMemoryEnabled, isMemoryToolEnabled } from "./tools/memory-tool"
 import { createWebSearchTool } from "./tools/web-search-tool"
 import { createWebFetchTool } from "./tools/web-fetch-tool"
+import {
+  WEB_FETCH_TOOL_NAME,
+  getPrivateWebFetchUrl
+} from "./tools/web-fetch-access"
 
 type SetMessages = (messages: Message[] | ((prev: Message[]) => Message[])) => void
 type SetHistory = (history: ChatHistory) => void
@@ -110,6 +116,38 @@ const createAbortError = () => {
 type McpApprovalDecision = {
   approved: boolean
   reason?: string
+  alwaysAllow?: boolean
+}
+
+/**
+ * Remembers an "always allow" decision so the same tool stops asking. WebMCP
+ * tools are stored per site; every other server keeps it on its own record.
+ */
+const rememberToolExecutionMode = async (
+  server: McpServer | undefined,
+  toolName: string,
+  executionMode: McpToolExecutionMode
+) => {
+  if (!server) return
+
+  try {
+    if (isWebMcpServer(server)) {
+      if (!server.url) return
+      await setWebMcpToolMode(server.url, toolName, executionMode)
+      return
+    }
+
+    const cachedTools = server.cachedTools ?? []
+    const nextTools = cachedTools.some((tool) => tool.name === toolName)
+      ? cachedTools.map((tool) =>
+          tool.name === toolName ? { ...tool, executionMode } : tool
+        )
+      : [...cachedTools, { name: toolName, executionMode }]
+
+    await updateMcpServer({ id: server.id, cachedTools: nextTools })
+  } catch (error) {
+    console.error("Could not save the tool permission", error)
+  }
 }
 
 const waitForMcpToolApproval = ({
@@ -117,13 +155,15 @@ const waitForMcpToolApproval = ({
   toolCallId,
   toolName,
   serverName,
-  args
+  args,
+  canAlwaysAllow
 }: {
   signal: AbortSignal
   toolCallId: string
   toolName: string
   serverName?: string
   args?: unknown
+  canAlwaysAllow?: boolean
 }) =>
   new Promise<McpApprovalDecision>((resolve, reject) => {
     let settled = false
@@ -140,14 +180,7 @@ const waitForMcpToolApproval = ({
       clearPendingApproval()
     }
 
-    const settle = (
-      result:
-        | {
-            approved: boolean
-            reason?: string
-          }
-        | "abort"
-    ) => {
+    const settle = (result: McpApprovalDecision | "abort") => {
       if (settled) {
         return
       }
@@ -175,7 +208,9 @@ const waitForMcpToolApproval = ({
       toolName,
       serverName,
       args,
-      approve: () => settle({ approved: true }),
+      canAlwaysAllow,
+      approve: (options?: { alwaysAllow?: boolean }) =>
+        settle({ approved: true, alwaysAllow: options?.alwaysAllow === true }),
       reject: (reason?: string) =>
         settle({
           approved: false,
@@ -409,8 +444,15 @@ export const runMcpNormalChatMode = async (
   let historyWithUser = [...history, userEntry]
   let nextTimeOffset = 0
   let activeHistoryId = historyId
+  let provisionalHistoryTitle: string | null = null
   let currentAssistantId = generateID()
   let finalAssistantText = ""
+  // Text streamed into the current assistant row so far. Cleared once the
+  // stream finishes, so it is only set when a response gets cut off.
+  let partialAssistantText = ""
+  // Set once the prompt is saved and shown. Before that a failure leaves
+  // nothing on screen or in the database to reconcile.
+  let turnStarted = false
 
   const syncMessages = (nextMessages: Message[]) => {
     uiMessages = nextMessages
@@ -424,6 +466,9 @@ export const runMcpNormalChatMode = async (
 
   const appendAssistantPlaceholder = () => {
     currentAssistantId = generateID()
+    // the new row starts empty: earlier text belongs to the row before it
+    finalAssistantText = ""
+    partialAssistantText = ""
     syncMessages([
       ...uiMessages,
       createAssistantMessage({
@@ -532,6 +577,8 @@ export const runMcpNormalChatMode = async (
 
   try {
     const tools = hasMcpServers ? await client!.getTools() : []
+    const approvedPrivateFetchUrls = new Set<string>()
+    const requirePrivateFetchApproval = await getWebFetchPrivateApproval()
 
     if (memoryEnabled && memoryToolEnabled) {
       tools.push(createMemoryTool())
@@ -539,7 +586,12 @@ export const runMcpNormalChatMode = async (
 
     if (webSearchAsTool) {
       tools.push(createWebSearchTool())
-      tools.push(createWebFetchTool())
+      tools.push(
+        createWebFetchTool({
+          approvedPrivateUrls: approvedPrivateFetchUrls,
+          requirePrivateApproval: requirePrivateFetchApproval
+        })
+      )
     }
 
     if (tools.length === 0) {
@@ -564,6 +616,7 @@ export const runMcpNormalChatMode = async (
           messageSource
         )
         activeHistoryId = createdHistory.id
+        provisionalHistoryTitle = createdHistory.title
         setHistoryId(createdHistory.id)
         updatePageTitle(provisionalTitle)
       }
@@ -592,26 +645,40 @@ export const runMcpNormalChatMode = async (
       }
     }
 
+    turnStarted = true
     appendAssistantPlaceholder()
 
     let lcConversation: any[] = [...applicationChatHistory, humanMessage]
+    const maxToolRounds = await getMcpMaxToolRounds()
+    let toolRounds = 0
 
     while (true) {
       setIsProcessing(true)
+      // Once the tool-call budget is spent, ask for a final answer and stop
+      // running tools, so a model that keeps calling tools can't loop forever.
+      const toolLimitReached = toolRounds >= maxToolRounds
       const {
         aiMessage,
-        fullText,
+        fullText: streamedText,
         generationInfo,
         reasoningTimeTaken
       } = await streamModelResponse({
         runnable: boundModel,
-        messages: lcConversation,
+        messages: toolLimitReached
+          ? [
+              ...lcConversation,
+              new HumanMessage(
+                `You have reached the tool-call limit (${maxToolRounds} rounds). Do not call any more tools. Answer now using the information you already have, and say briefly if anything is incomplete.`
+              )
+            ]
+          : lcConversation,
         signal,
         onToken: ({ text, reasoningTimeTaken: currentReasoningTimeTaken }) => {
           if (!text.trim()) {
             return
           }
 
+          partialAssistantText = text
           updateAssistantRow((currentMessage) => ({
             ...currentMessage,
             message: `${text}▋`,
@@ -620,8 +687,13 @@ export const runMcpNormalChatMode = async (
         }
       })
 
+      partialAssistantText = ""
+      const fullText =
+        toolLimitReached && !streamedText.trim()
+          ? `Stopped after reaching the MCP tool-call limit (${maxToolRounds} rounds). You can raise this limit in Settings → MCP.`
+          : streamedText
       finalAssistantText = fullText
-      const storedToolCalls = toStoredToolCalls(
+      const storedToolCalls = toolLimitReached ? [] : toStoredToolCalls(
         (aiMessage as any).tool_calls || [],
         (aiMessage as any).additional_kwargs?.tool_call_extra_content || {}
       ).map((toolCall) => ({
@@ -667,14 +739,13 @@ export const runMcpNormalChatMode = async (
 
           await updateChatHistoryCreatedAt(activeHistoryId)
 
-          if (!historyId) {
-            const generatedTitle = await generateTitle(
-              selectedModel,
-              [...historyWithUser, assistantHistoryEntry],
-              message
-            )
-            await updateHistory(activeHistoryId, generatedTitle)
-            updatePageTitle(generatedTitle)
+          if (provisionalHistoryTitle) {
+            generateTitleInBackground({
+              historyId: activeHistoryId,
+              model: selectedModel,
+              history: [...historyWithUser, assistantHistoryEntry],
+              provisionalTitle: provisionalHistoryTitle
+            })
           }
         }
 
@@ -737,18 +808,44 @@ export const runMcpNormalChatMode = async (
             throw new Error(`Tool "${toolCall.name}" is no longer available.`)
           }
 
-          if (requireMcpApproval) {
+          // Private addresses need approval even when the MCP approval setting
+          // is off, because page content can steer this tool.
+          const privateFetchUrl =
+            requirePrivateFetchApproval && tool.name === WEB_FETCH_TOOL_NAME
+              ? getPrivateWebFetchUrl(toolCall.args)
+              : undefined
+
+          if (requireMcpApproval || privateFetchUrl) {
             const shouldRequireApproval =
               (tool as any)?.metadata?.executionMode !== "allow"
 
             if (shouldRequireApproval) {
+              // Tool names carry the server name with spaces replaced, so match
+              // both spellings to find the server a tool belongs to.
+              const toolServerName =
+                toolCall.serverName || parsedTool.serverName
+              const toolServer = configuredServers.find(
+                (candidate) =>
+                  candidate.name === toolServerName ||
+                  candidate.name.replace(/\s+/g, "_") === toolServerName
+              )
+
               const approval = await waitForMcpToolApproval({
                 signal,
                 toolCallId: toolCall.id,
                 toolName: parsedTool.displayName,
                 serverName: toolCall.serverName || parsedTool.serverName,
-                args: toolCall.args
+                args: toolCall.args,
+                canAlwaysAllow: Boolean(toolServer)
               })
+
+              if (approval.approved && approval.alwaysAllow) {
+                await rememberToolExecutionMode(
+                  toolServer,
+                  parsedTool.displayName,
+                  "allow"
+                )
+              }
 
               if (!approval.approved) {
                 const rejectionReason = approval.reason?.trim()
@@ -757,6 +854,10 @@ export const runMcpNormalChatMode = async (
                     ? `Tool execution denied by user: ${rejectionReason}`
                     : `Tool execution denied by user for "${parsedTool.displayName}".`
                 )
+              }
+
+              if (privateFetchUrl) {
+                approvedPrivateFetchUrls.add(privateFetchUrl)
               }
             }
           }
@@ -917,6 +1018,7 @@ export const runMcpNormalChatMode = async (
         ...toolMessages,
         ...visionMessages
       ]
+      toolRounds++
       appendAssistantPlaceholder()
     }
 
@@ -924,25 +1026,87 @@ export const runMcpNormalChatMode = async (
     setStreaming(false)
     return true
   } catch (error) {
-    if (isAbortLikeError(error)) {
-      if (finalAssistantText.trim()) {
-        updateAssistantRow((currentMessage) => ({
-          ...currentMessage,
-          message: finalAssistantText
-        }))
-      } else {
-        syncMessages(
-          uiMessages.filter((currentMessage) => currentMessage.id !== currentAssistantId)
-        )
+    const isAbort = isAbortLikeError(error)
+
+    if (!turnStarted) {
+      if (isAbort) {
+        setIsProcessing(false)
+        setStreaming(false)
+        return true
+      }
+      throw error
+    }
+
+    // Stopped or failed (lost connection, provider error) part-way through.
+    // Either way keep the screen, the history and the saved chat in step, so
+    // the turn does not change or vanish on the next reload.
+    if (partialAssistantText.trim()) {
+      // Stopped while the answer was streaming: keep the text generated so
+      // far like a finished answer, so it stays in the chat and the model
+      // gets it as context for the next message.
+      const stoppedText = partialAssistantText
+      const reasoningTimeTaken = uiMessages.find(
+        (currentMessage) => currentMessage.id === currentAssistantId
+      )?.reasoning_time_taken
+      const assistantHistoryEntry = {
+        role: "assistant" as const,
+        createdAt: Date.now(),
+        content: stoppedText
       }
 
+      updateAssistantRow((currentMessage) => ({
+        ...currentMessage,
+        message: stoppedText
+      }))
+      syncHistory([...historyWithUser, assistantHistoryEntry])
+
+      if (!temporaryChat && activeHistoryId) {
+        try {
+          await saveMessage({
+            history_id: activeHistoryId,
+            name: selectedModel,
+            role: "assistant",
+            content: stoppedText,
+            images: [],
+            source: [],
+            time: ++nextTimeOffset,
+            message_type: "normal",
+            reasoning_time_taken: reasoningTimeTaken
+          })
+
+          await updateChatHistoryCreatedAt(activeHistoryId)
+
+          if (provisionalHistoryTitle) {
+            generateTitleInBackground({
+              historyId: activeHistoryId,
+              model: selectedModel,
+              history: [...historyWithUser, assistantHistoryEntry],
+              provisionalTitle: provisionalHistoryTitle
+            })
+          }
+        } catch (saveError) {
+          console.error("Failed to save the stopped response:", saveError)
+        }
+      }
+    } else if (finalAssistantText.trim()) {
+      updateAssistantRow((currentMessage) => ({
+        ...currentMessage,
+        message: finalAssistantText
+      }))
+    } else {
+      syncMessages(
+        uiMessages.filter((currentMessage) => currentMessage.id !== currentAssistantId)
+      )
+      // the prompt is saved and still on screen: keep it in the history too
+      if (uiHistory.length < historyWithUser.length) {
+        syncHistory(historyWithUser)
+      }
+    }
+
+    if (isAbort) {
       setIsProcessing(false)
       setStreaming(false)
       return true
-    }
-
-    if (error instanceof McpBootstrapError) {
-      throw error
     }
 
     throw error

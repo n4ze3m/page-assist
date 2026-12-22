@@ -3,7 +3,8 @@
         "searching": "جارٍ البحث عن Ollama الخاص بك 🦙",
         "running": "Ollama يعمل 🦙",
         "notRunning": "تعذر الاتصال بـ Ollama 🦙",
-        "connectionError": "يبدو أنك تواجه خطأ في الاتصال. يرجى الرجوع إلى هذا <anchor>الدليل</anchor> لاستكشاف الأخطاء وإصلاحها."
+        "connectionError": "يبدو أنك تواجه خطأ في الاتصال. يرجى الرجوع إلى هذا <anchor>الدليل</anchor> لاستكشاف الأخطاء وإصلاحها.",
+        "noOllamaHint": "ليس لديك Ollama مثبتًا؟ يمكنك تعطيل تكامل Ollama من <anchor>إعدادات Ollama</anchor>."
     },
     "formError": {
         "noModel": "الرجاء اختيار نموذج",
@@ -16,18 +17,35 @@
         "webSearch": {
             "on": "تشغيل",
             "off": "إيقاف"
+        },
+        "thinking": {
+            "on": "تشغيل",
+            "off": "إيقاف",
+            "level": "المستوى",
+            "levels": {
+                "low": "منخفض",
+                "medium": "متوسط",
+                "high": "مرتفع"
+            }
         }
     },
     "tooltip": {
         "searchInternet": "البحث في الإنترنت",
+        "thinking": "فعّل وضع التفكير لعرض عملية تفكير النموذج",
         "speechToText": "تحويل الكلام إلى نص",
         "uploadImage": "تحميل صورة",
         "stopStreaming": "إيقاف البث",
         "knowledge": "المعرفة",
         "vision": "[تجريبي] محادثة الرؤية",
-        "clearContext": "مسح السياق"
+        "clearContext": "مسح السياق",
+        "uploadDocuments": "رفع المستندات (تجريبي)",
+        "mcpServers": "خوادم MCP",
+        "mcpEmpty": "لا توجد خوادم MCP مهيأة",
+        "mcpEmptyDesc": "اربط خوادم MCP لاستخدام الأدوات في المحادثة.",
+        "mcpAddServer": "إضافة خادم MCP"
     },
     "sendWhenEnter": "إرسال عند الضغط على Enter",
     "welcome": "مرحباً! كيف يمكنني مساعدتك اليوم؟",
-    "useOCR": "استخراج النص من الصورة (OCR)"
+    "useOCR": "استخراج النص من الصورة (OCR)",
+    "fileRetrievalEnabled": "تمكين RAG للمستندات"
 }

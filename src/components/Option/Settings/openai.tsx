@@ -31,7 +31,7 @@ import { OpenAIFetchModel } from "./openai-fetch-model"
 import { OAI_API_PROVIDERS } from "@/utils/oai-api-providers"
 import { ProviderIcons } from "@/components/Common/ProviderIcon"
 import { buildVertexBaseUrl } from "@/libs/vertex-auth"
-const noPopupProvider = ["lmstudio", "llamafile", "ollama2", "llamacpp", "vllm"]
+const noPopupProvider = ["lmstudio", "llamafile", "ollama2", "llamacpp", "vllm", "llmman"]
 import { isFireFoxPrivateMode } from "@/utils/is-private-mode"
 import { setProviderState, getAllProviderStates } from "@/db/dexie/providerState"
 import { useState as useReactState, useEffect } from "react"
@@ -226,6 +226,10 @@ export const OpenAIApp = () => {
       setProvider(matchedProvider.value)
     }
   }
+
+  const apiKeyUrl = OAI_API_PROVIDERS.find(
+    (p) => p.value === provider
+  )?.apiKeyUrl
 
   return (
     <div className="w-full max-w-full overflow-hidden">
@@ -547,7 +551,22 @@ export const OpenAIApp = () => {
                   />
                 </Form.Item>
 
-                <Form.Item name="apiKey" label={t("modal.apiKey.label")}>
+                <Form.Item
+                  name="apiKey"
+                  label={t("modal.apiKey.label")}
+                  extra={
+                    apiKeyUrl && (
+                      <a
+                        href={apiKeyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline">
+                        {t("modal.apiKey.create", {
+                          defaultValue: "Create API Key"
+                        })}
+                      </a>
+                    )
+                  }>
                   <Input.Password
                     size="large"
                     placeholder={t("modal.apiKey.placeholder")}

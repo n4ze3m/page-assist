@@ -1,3 +1,4 @@
+import { useStoreMessage } from "@/store"
 import {
   formatToChatHistory,
   formatToMessage,
@@ -35,6 +36,7 @@ const SidepanelChat = () => {
   >("idle")
 
   const [defaultCopilotPrompt] = useStorage("defaultCopilotPrompt", undefined)
+  const [hideChatScrollbar] = useStorage("hideChatScrollbar", false)
 
   useMigration()
   const {
@@ -86,7 +88,9 @@ const SidepanelChat = () => {
     }
     if (messages.length === 0) {
       const recentChat = await getRecentChatFromCopilot()
-      if (recentChat) {
+      // a prompt sent while the last chat was loading wins over the restore
+      const isStreaming = useStoreMessage.getState().streaming
+      if (recentChat && !isStreaming) {
         setHistoryId(recentChat.history.id)
         setHistory(formatToChatHistory(recentChat.messages))
         setMessages(formatToMessage(recentChat.messages))
@@ -286,13 +290,13 @@ React.useEffect(() => {
 
           <div
             ref={containerRef}
-            className="custom-scrollbar flex h-full w-full flex-col items-center overflow-x-hidden overflow-y-auto px-5 relative z-10">
+            className={`${hideChatScrollbar ? "no-scrollbar" : "custom-scrollbar"} flex h-full w-full flex-col items-center overflow-x-hidden overflow-y-auto px-5 relative z-10`}>
             <SidePanelBody />
           </div>
 
           <div className="absolute bottom-0 w-full z-10">
             {!isAutoScrollToBottom && (
-              <div className="fixed bottom-32 z-20 left-0 right-0 flex justify-center">
+              <div className="fixed bottom-32 z-20 left-0 right-0 flex justify-center pointer-events-none">
                 <button
                   onClick={() => autoScrollToBottom()}
                   className="bg-gray-50 shadow border border-gray-200 dark:border-none dark:bg-white/20 p-1.5 rounded-full pointer-events-auto hover:bg-gray-100 dark:hover:bg-white/30 transition-colors">

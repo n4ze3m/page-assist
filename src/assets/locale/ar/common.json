@@ -5,6 +5,7 @@
     "saved": "تم الحفظ",
     "cancel": "إلغاء",
     "retry": "إعادة المحاولة",
+    "loadMore": "تحميل المزيد...",
     "share": {
         "tooltip": {
             "share": "مشاركة"
@@ -40,9 +41,9 @@
     "copyToClipboard": "نسخ إلى الحافظة",
     "webSearch": "البحث في الويب",
     "regenerate": "إعادة التوليد",
-    "continue": "متابعة الرد",
     "edit": "تعديل",
     "delete": "حذف",
+    "continue": "متابعة الرد",
     "saveAndSubmit": "حفظ وإرسال",
     "editMessage": {
         "placeholder": "اكتب رسالة..."
@@ -75,6 +76,16 @@
                 "label": "الحد الأقصى للرموز",
                 "placeholder": "أدخل قيمة الحد الأقصى للرموز (مثال: 2048، 4096)"
             },
+            "thinking": {
+                "label": "وضع التفكير (Ollama)",
+                "levels": {
+                    "off": "إيقاف",
+                    "on": "تشغيل",
+                    "low": "جهد تفكير منخفض",
+                    "medium": "جهد تفكير متوسط",
+                    "high": "جهد تفكير مرتفع"
+                }
+            },
             "seed": {
                 "label": "البذرة",
                 "placeholder": "أدخل قيمة البذرة (مثال: 1234)",
@@ -90,6 +101,37 @@
             },
             "useMMap": {
                 "label": "استخدام MMap"
+            },
+            "tfsZ": {
+                "label": "TFS-Z",
+                "placeholder": "مثال: 1.0، 1.1"
+            },
+            "numKeep": {
+                "label": "عدد الرموز المحتفظ بها (num_keep)",
+                "placeholder": "مثال: 256، 512"
+            },
+            "numThread": {
+                "label": "عدد مسارات المعالجة (num_thread)",
+                "placeholder": "مثال: 8، 16"
+            },
+            "useMlock": {
+                "label": "استخدام MLock"
+            },
+            "reasoningEffort": {
+                "label": "جهد التفكير",
+                "placeholder": "low، medium، high"
+            },
+            "minP": {
+                "label": "Min P",
+                "placeholder": "مثال: 0.05"
+            },
+            "repeatPenalty": {
+                "label": "عقوبة التكرار",
+                "placeholder": "مثال: 1.1، 1.2"
+            },
+            "repeatLastN": {
+                "label": "تكرار آخر N",
+                "placeholder": "مثال: 64، 128"
             },
             "numGpu": {
                 "label": "عدد وحدات معالجة الرسومات",
@@ -139,18 +181,63 @@
             "older": "حذف جميع الرسائل القديمة"
         }
     },
+    "historiesDeleted_zero": "لم يتم حذف أي سجل",
+    "historiesDeleted_one": "تم حذف سجل واحد",
+    "historiesDeleted_two": "تم حذف سجلين",
+    "historiesDeleted_few": "تم حذف {{count}} سجلات",
+    "historiesDeleted_many": "تم حذف {{count}} سجلًا",
+    "historiesDeleted_other": "تم حذف {{count}} سجل",
+    "deleteHistoriesError": "تعذّر حذف السجلات",
     "pin": "تثبيت",
     "unpin": "إلغاء التثبيت",
     "generationInfo": "معلومات التوليد",
     "sidebarChat": "دردشة الشريط الجانبي",
     "reasoning": {
         "thinking": "جاري التفكير....",
-        "thought": "فكر لمدة {{time}}"
+        "thought": "فكر لمدة {{time}}",
+        "title": "عملية التفكير",
+        "expand": "إظهار التفكير",
+        "collapse": "إخفاء التفكير"
     },
+    "mermaid": "Mermaid",
+    "search": "بحث",
+    "searchResults": "نتائج البحث",
     "embeddingGen": "إنشاء تمثيلات، قد يستغرق هذا وقتًا",
     "semanticSearch": "جاري البحث الدلالي",
+    "newBranch": "فرع جديد",
     "downloading": "جاري التنزيل",
+    "mcp": {
+        "tool": "أداة",
+        "server": "خادم",
+        "toolRequestTitle": "الأدوات المطلوبة",
+        "toolResultTitle": "نتيجة الأداة",
+        "arguments": "المعاملات",
+        "output": "المخرجات",
+        "approvalRequired": "الموافقة مطلوبة",
+        "approvalPrompt": "وافق على استدعاء أداة MCP هذا قبل تشغيله.",
+        "approve": "موافقة",
+        "reject": "رفض",
+        "rejectWithReason": "رفض مع ملاحظة",
+        "rejectionReasonPlaceholder": "سبب الرفض (اختياري)",
+        "noOutput": "لم تُرجع الأداة أي مخرجات.",
+        "status": {
+            "success": "تم بنجاح",
+            "error": "خطأ"
+        },
+        "action": {
+            "connecting": "جارٍ الاتصال بخوادم MCP",
+            "loading_tools": "جارٍ تحميل أدوات MCP",
+            "awaiting_approval": "بانتظار الموافقة على تشغيل {{tool}} على {{server}}",
+            "calling_tool": "جارٍ استدعاء {{tool}} على {{server}}",
+            "waiting_result": "بانتظار نتيجة {{tool}} من {{server}}"
+        }
+    },
     "cancelPullingModel": {
         "confirm": "هل أنت متأكد أنك تريد إلغاء التنزيل؟ سيؤدي ذلك إلى إيقاف عملية التنزيل. وفقًا لتوثيق Ollama، يمكنك المتابعة من حيث توقفت."
+    },
+    "saveChat": "حفظ المحادثة",
+    "quoteReply": {
+        "reply": "رد",
+        "remove": "إزالة الاقتباس"
     }
 }

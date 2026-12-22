@@ -7,7 +7,7 @@ const storage2 = new Storage({
 
 const DEFAULT_TTS_PROVIDER = "browser"
 
-const AVAILABLE_TTS_PROVIDERS = ["browser", "elevenlabs", "openai", "mistral"] as const
+const AVAILABLE_TTS_PROVIDERS = ["browser", "elevenlabs", "openai", "mistral", "tiny-voca"] as const
 
 export const getTTSProvider = async (): Promise<
   (typeof AVAILABLE_TTS_PROVIDERS)[number]
@@ -182,6 +182,18 @@ export const setMistralTTSVoiceId = async (mistralTTSVoiceId: string) => {
 }
 
 
+export const getTinyVocaVoice = async () => {
+  const data = await storage.get("tinyVocaVoice")
+  if (!data || data.length === 0) {
+    return "F2"
+  }
+  return data
+}
+
+export const setTinyVocaVoice = async (tinyVocaVoice: string) => {
+  await storage.set("tinyVocaVoice", tinyVocaVoice)
+}
+
 export const getResponseSplitting = async () => {
   const data = await storage.get("ttsResponseSplitting")
   if (!data || data.length === 0 || data === "") {
@@ -204,6 +216,18 @@ export const setResponseSplitting = async (responseSplitting: string) => {
 
 export const setRemoveReasoningTagTTS = async (removeReasoningTagTTS: boolean) => {
   await storage2.set("removeReasoningTagTTS", removeReasoningTagTTS.toString())
+}
+
+export const getRemoveEmojisTTS = async () => {
+  const data = await storage2.get("removeEmojisTTS")
+  if (!data || data.length === 0 || data === "") {
+    return true
+  }
+  return data === "true"
+}
+
+export const setRemoveEmojisTTS = async (removeEmojisTTS: boolean) => {
+  await storage2.set("removeEmojisTTS", removeEmojisTTS.toString())
 }
 
 
@@ -237,6 +261,7 @@ export const getTTSSettings = async () => {
     elevenLabsModel,
     responseSplitting,
     removeReasoningTagTTS,
+    removeEmojisTTS,
     // OPENAI
     openAITTSBaseUrl,
     openAITTSApiKey,
@@ -247,6 +272,8 @@ export const getTTSSettings = async () => {
     mistralTTSApiKey,
     mistralTTSModel,
     mistralTTSVoiceId,
+    // TINY VOCA
+    tinyVocaVoice,
     // UTILS
     ttsAutoPlay,
     playbackSpeed,
@@ -261,6 +288,7 @@ export const getTTSSettings = async () => {
     getElevenLabsModel(),
     getResponseSplitting(),
     getRemoveReasoningTagTTS(),
+    getRemoveEmojisTTS(),
     // OPENAI
     getOpenAITTSBaseUrl(),
     getOpenAITTSApiKey(),
@@ -271,6 +299,8 @@ export const getTTSSettings = async () => {
     getMistralTTSApiKey(),
     getMistralTTSModel(),
     getMistralTTSVoiceId(),
+    // TINY VOCA
+    getTinyVocaVoice(),
     // UTILS
     isTTSAutoPlayEnabled(),
     getSpeechPlaybackSpeed(),
@@ -287,6 +317,7 @@ export const getTTSSettings = async () => {
     elevenLabsModel,
     responseSplitting,
     removeReasoningTagTTS,
+    removeEmojisTTS,
     // OPENAI
     openAITTSBaseUrl,
     openAITTSApiKey,
@@ -297,6 +328,7 @@ export const getTTSSettings = async () => {
     mistralTTSApiKey,
     mistralTTSModel,
     mistralTTSVoiceId,
+    tinyVocaVoice,
     ttsAutoPlay,
     playbackSpeed,
   }
@@ -312,6 +344,7 @@ export const setTTSSettings = async ({
   elevenLabsModel,
   responseSplitting,
   removeReasoningTagTTS,
+  removeEmojisTTS,
   openAITTSBaseUrl,
   openAITTSApiKey,
   openAITTSModel,
@@ -320,6 +353,7 @@ export const setTTSSettings = async ({
   mistralTTSApiKey,
   mistralTTSModel,
   mistralTTSVoiceId,
+  tinyVocaVoice,
   ttsAutoPlay,
   playbackSpeed,
 }: {
@@ -332,6 +366,7 @@ export const setTTSSettings = async ({
   elevenLabsModel: string
   responseSplitting: string
   removeReasoningTagTTS: boolean
+  removeEmojisTTS: boolean
   openAITTSBaseUrl: string,
   openAITTSApiKey: string,
   openAITTSModel: string,
@@ -340,6 +375,7 @@ export const setTTSSettings = async ({
   mistralTTSApiKey: string,
   mistralTTSModel: string,
   mistralTTSVoiceId: string,
+  tinyVocaVoice: string,
   ttsAutoPlay: boolean,
   playbackSpeed: number,
 }) => {
@@ -353,6 +389,7 @@ export const setTTSSettings = async ({
     setElevenLabsModel(elevenLabsModel),
     setResponseSplitting(responseSplitting),
     setRemoveReasoningTagTTS(removeReasoningTagTTS),
+    setRemoveEmojisTTS(removeEmojisTTS),
     setOpenAITTSBaseUrl(openAITTSBaseUrl),
     setOpenAITTSApiKey(openAITTSApiKey),
     setOpenAITTSModel(openAITTSModel),
@@ -361,6 +398,7 @@ export const setTTSSettings = async ({
     setMistralTTSApiKey(mistralTTSApiKey),
     setMistralTTSModel(mistralTTSModel),
     setMistralTTSVoiceId(mistralTTSVoiceId),
+    setTinyVocaVoice(tinyVocaVoice),
     setTTSAutoPlayEnabled(ttsAutoPlay),
     setSpeechPlaybackSpeed(playbackSpeed),
   ])
