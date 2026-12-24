@@ -232,5 +232,11 @@ export const OAI_API_PROVIDERS: OAIApiProvider[] = [
     value: "trueopen",
     baseUrl: "https://llm.trueopen.ai/v1",
     apiKeyUrl: "https://platform.trueopen.ai/keys"
+  },
+  {
+    label: "Protoface",
+    value: "protoface",
+    baseUrl: "https://llm.protoface.com/v1",
+    apiKeyUrl: "https://app.protoface.com/api-keys"
   }
 ]

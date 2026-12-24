@@ -132,6 +132,8 @@ export const ProviderIcons = ({
       return <CpuIcon className={className} />
     case "wally":
       return <WallyIcon className={className} />
+    case "protoface":
+      return <CpuIcon className={className} />
     case "trueopen":
       return <TrueOpenIcon className={className} />
     default:
