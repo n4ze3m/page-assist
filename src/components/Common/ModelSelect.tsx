@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { queryOptions, useQuery } from "@tanstack/react-query"
 import { Avatar, Dropdown, Tooltip } from "antd"
 import { LucideBrain } from "lucide-react"
 import React from "react"
@@ -11,16 +11,15 @@ type Props = {
   iconClassName?: string
 }
 
-export const ModelSelect: React.FC<Props> = ({iconClassName = "size-5"}) => {
+export const modelSelectQuery = queryOptions({
+  queryKey: ["getAllModelsForSelect"],
+  queryFn: () => fetchChatModels({ returnEmpty: false })
+})
+
+export const ModelSelect: React.FC<Props> = ({ iconClassName = "size-5" }) => {
   const { t } = useTranslation("common")
   const { setSelectedModel, selectedModel } = useMessage()
-  const { data } = useQuery({
-    queryKey: ["getAllModelsForSelect"],
-    queryFn: async () => {
-      const models = await fetchChatModels({ returnEmpty: false })
-      return models
-    }
-  })
+  const { data } = useQuery(modelSelectQuery)
 
   return (
     <>
