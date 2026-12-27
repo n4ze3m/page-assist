@@ -18,6 +18,7 @@ import OptionMCP from "./option-settings-mcp"
 import OptionMemory from "./option-settings-memory"
 import SidepanelSettingsOpenAI from "./sidepanel-settings-openai"
 import SidepanelSettingsModel from "./sidepanel-settings-model"
+import SidepanelSettingsPrompt from "./sidepanel-settings-prompt"
 
 export const OptionRoutingChrome = () => {
   return (
@@ -48,6 +49,7 @@ export const SidepanelRoutingChrome = () => {
       <Route path="/settings" element={<SidepanelSettings />} />
       <Route path="/settings/openai" element={<SidepanelSettingsOpenAI />} />
       <Route path="/settings/model" element={<SidepanelSettingsModel />} />
+      <Route path="/settings/prompt" element={<SidepanelSettingsPrompt />} />
     </Routes>
   )
 }

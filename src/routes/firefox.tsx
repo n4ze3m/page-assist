@@ -6,7 +6,8 @@ import { Route, Routes } from "react-router-dom"
 const SidepanelChat = lazy(() => import("./sidepanel-chat"))
 const SidepanelSettings = lazy(() => import("./sidepanel-settings"))
 const SidepanelSettingsOpenAI = lazy(() => import("./sidepanel-settings-openai"))
-const SidepanelSettingsModel = lazy(() => import("./sidepanel-settings-model"))  
+const SidepanelSettingsModel = lazy(() => import("./sidepanel-settings-model"))
+const SidepanelSettingsPrompt = lazy(() => import("./sidepanel-settings-prompt"))
 
 const OptionIndex = lazy(() => import("./option-index"))
 const OptionModal = lazy(() => import("./option-settings-model"))
@@ -46,7 +47,8 @@ export const SidepanelRoutingFirefox = () => {
       <Route path="/" element={<SidepanelChat />} />
       <Route path="/settings" element={<SidepanelSettings />} />
       <Route path="/settings/openai" element={<SidepanelSettingsOpenAI />} /> 
-      <Route path="/settings/model" element={<SidepanelSettingsModel />} /> 
+      <Route path="/settings/model" element={<SidepanelSettingsModel />} />
+      <Route path="/settings/prompt" element={<SidepanelSettingsPrompt />} />
     </Routes>
   )
 }
