@@ -657,7 +657,6 @@ export const useMessage = () => {
     let contentToSave = ""
 
     try {
-      const prompt = await systemPromptForNonRag()
       const selectedPrompt = await getPromptById(selectedSystemPrompt)
 
       const applicationChatHistory = []
@@ -673,13 +672,6 @@ export const useMessage = () => {
         )
       }
 
-      if (prompt && !selectedPrompt) {
-        applicationChatHistory.unshift(
-          await systemPromptFormatter({
-            content: prompt
-          })
-        )
-      }
       if (selectedPrompt) {
         applicationChatHistory.unshift(
           await systemPromptFormatter({

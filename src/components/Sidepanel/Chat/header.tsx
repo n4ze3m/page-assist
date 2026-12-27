@@ -7,7 +7,6 @@ import {
   BrainCog,
   CogIcon,
   EraserIcon,
-  // EraserIcon,
   HistoryIcon,
   PlusSquare,
   XIcon,
@@ -55,7 +54,7 @@ export const SidepanelHeader = ({
     setTemporaryChat,
     selectedModel
   } = useMessage()
-  const { t } = useTranslation(["sidepanel", "common", "option"])
+  const { t } = useTranslation(["sidepanel", "common", "option", "playground"])
   const [openModelSettings, setOpenModelSettings] = React.useState(false)
   const [localSidebarOpen, setLocalSidebarOpen] = React.useState(false)
   const [webuiBtnSidePanel, setWebuiBtnSidePanel] = useStorage(
@@ -134,14 +133,15 @@ export const SidepanelHeader = ({
         </button>
 
         {history.length > 0 && (
-          <button
-            title={t("tooltip.clear")}
-            onClick={() => {
-              setHistory([])
-            }}
-            className="flex items-center space-x-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-700">
-            <EraserIcon className="size-4 text-gray-500 dark:text-gray-400" />
-          </button>
+          <Tooltip title={t("playground:tooltip.clearContext")}>
+            <button
+              onClick={() => {
+                setHistory([])
+              }}
+              className="flex items-center space-x-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-700">
+              <EraserIcon className="size-4 text-gray-500 dark:text-gray-400" />
+            </button>
+          </Tooltip>
         )}
         <Tooltip title={t("tooltip.history")}>
           <button

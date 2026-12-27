@@ -1,4 +1,5 @@
 import {
+  BookIcon,
   BrainCircuitIcon,
   OrbitIcon,
   CpuIcon,
@@ -78,6 +79,12 @@ export const SidePanelSettingsLayout = ({
                     name={t("manageModels.title")}
                     current={location.pathname}
                     icon={BrainCircuitIcon}
+                  />
+                  <LinkComponent
+                    href="/settings/prompt"
+                    name={t("managePrompts.title")}
+                    icon={BookIcon}
+                    current={location.pathname}
                   />
                 </ul>
               </nav>

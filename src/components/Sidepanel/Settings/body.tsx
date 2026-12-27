@@ -2,11 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import React from "react"
 import {
   getOllamaURL,
-  systemPromptForNonRag,
-  promptForRag,
   setOllamaURL as saveOllamaURL,
-  setPromptForRag,
-  setSystemPromptForNonRag,
   defaultEmbeddingChunkOverlap,
   defaultEmbeddingChunkSize,
   defaultEmbeddingModelForRag,
@@ -16,7 +12,6 @@ import {
 
 import {
   Skeleton,
-  Radio,
   Select,
   Form,
   InputNumber,
@@ -40,12 +35,6 @@ import { SSTSettings } from "@/components/Option/Settings/sst-settings"
 export const SettingsBody = () => {
   const { t } = useTranslation("settings")
   const [ollamaURL, setOllamaURL] = React.useState<string>("")
-  const [systemPrompt, setSystemPrompt] = React.useState<string>("")
-  const [ragPrompt, setRagPrompt] = React.useState<string>("")
-  const [ragQuestionPrompt, setRagQuestionPrompt] = React.useState<string>("")
-  const [selectedValue, setSelectedValue] = React.useState<"normal" | "rag">(
-    "normal"
-  )
   const [copilotResumeLastChat, setCopilotResumeLastChat] = useStorage(
     "copilotResumeLastChat",
     false
@@ -68,8 +57,6 @@ export const SettingsBody = () => {
     queryFn: async () => {
       const [
         ollamaURL,
-        systemPrompt,
-        ragPrompt,
         allModels,
         chunkOverlap,
         chunkSize,
@@ -77,8 +64,6 @@ export const SettingsBody = () => {
         totalFilePerKB
       ] = await Promise.all([
         getOllamaURL(),
-        systemPromptForNonRag(),
-        promptForRag(),
         getEmbeddingModels({ returnEmpty: true }),
         defaultEmbeddingChunkOverlap(),
         defaultEmbeddingChunkSize(),
@@ -87,9 +72,6 @@ export const SettingsBody = () => {
       ])
       return {
         url: ollamaURL,
-        normalSystemPrompt: systemPrompt,
-        ragSystemPrompt: ragPrompt.ragPrompt,
-        ragQuestionPrompt: ragPrompt.ragQuestionPrompt,
         models: allModels,
         chunkOverlap,
         chunkSize,
@@ -113,9 +95,6 @@ export const SettingsBody = () => {
   React.useEffect(() => {
     if (data) {
       setOllamaURL(data.url)
-      setSystemPrompt(data.normalSystemPrompt)
-      setRagPrompt(data.ragSystemPrompt)
-      setRagQuestionPrompt(data.ragQuestionPrompt)
     }
   }, [data])
 
@@ -136,76 +115,6 @@ export const SettingsBody = () => {
 
   return (
     <div className="flex flex-col gap-4 max-w-2xl mx-auto lg:max-w-3xl xl:max-w-4xl 2xl:max-w-5xl">
-      <div className="border border-gray-300 dark:border-gray-700 rounded p-4 bg-white dark:bg-[#1a1a1a]">
-        <h2 className="text-md font-semibold dark:text-white">
-          {t("managePrompts.title")}
-        </h2>
-        <div className="my-3 flex justify-end">
-          <Radio.Group
-            defaultValue={selectedValue}
-            onChange={(e) => setSelectedValue(e.target.value)}>
-            <Radio.Button value="normal">
-              {t("managePrompts.option1")}
-            </Radio.Button>
-            <Radio.Button value="rag">
-              {t("managePrompts.option2")}
-            </Radio.Button>
-          </Radio.Group>
-        </div>
-
-        {selectedValue === "normal" && (
-          <div>
-            <span className="text-md font-thin text-gray-500 dark:text-gray-400">
-              {t("managePrompts.systemPrompt")}
-            </span>
-            <textarea
-              className="w-full border border-gray-300 dark:border-gray-700 rounded p-2 dark:bg-[#1a1a1a] dark:text-white dark:placeholder-gray-400"
-              value={systemPrompt}
-              onChange={(e) => setSystemPrompt(e.target.value)}
-            />
-            <div className="flex justify-end">
-              <SaveButton
-                onClick={() => {
-                  setSystemPromptForNonRag(systemPrompt)
-                }}
-              />
-            </div>
-          </div>
-        )}
-
-        {selectedValue === "rag" && (
-          <div>
-            <div className="mb-3">
-              <span className="text-md font-thin text-gray-500 dark:text-gray-400">
-                {t("managePrompts.systemPrompt")}
-              </span>
-              <textarea
-                className="w-full border border-gray-300 dark:border-gray-700 rounded p-2 dark:bg-[#1a1a1a] dark:text-white dark:placeholder-gray-400"
-                value={ragPrompt}
-                onChange={(e) => setRagPrompt(e.target.value)}
-              />
-            </div>
-            <div className="mb-3">
-              <span className="text-md  font-thin text-gray-500 dark:text-gray-400">
-                {t("managePrompts.questionPrompt")}
-              </span>
-              <textarea
-                className="w-full border border-gray-300 dark:border-gray-700 rounded p-2 dark:bg-[#1a1a1a] dark:text-white dark:placeholder-gray-400"
-                value={ragQuestionPrompt}
-                onChange={(e) => setRagQuestionPrompt(e.target.value)}
-              />
-            </div>
-
-            <div className="flex justify-end">
-              <SaveButton
-                onClick={() => {
-                  setPromptForRag(ragPrompt, ragQuestionPrompt)
-                }}
-              />
-            </div>
-          </div>
-        )}
-      </div>
       <div className="border border-gray-300 dark:border-gray-700 rounded p-4 bg-white dark:bg-[#1a1a1a]">
         <SidepanelRag hideBorder />
       </div>
