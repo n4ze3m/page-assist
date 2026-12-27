@@ -56,6 +56,7 @@ import {
 import { UploadedFile } from "@/db/dexie/types"
 import { isDatabaseClosedError } from "@/utils/ff-error"
 import { updatePageTitle } from "@/utils/update-page-title"
+import { isImeComposing } from "@/utils/key-down"
 import { generateTitle, HISTORY_TITLE_UPDATED_EVENT } from "@/services/title"
 
 type Props = {
@@ -638,9 +639,9 @@ export const Sidebar = ({
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" && !isImeComposing(e)) {
                   handleEditSave(chat.id, chat.title)
-                } else if (e.key === "Escape") {
+                } else if (e.key === "Escape" && !isImeComposing(e)) {
                   handleEditCancel()
                 }
                 e.stopPropagation()
@@ -879,9 +880,9 @@ export const Sidebar = ({
                       value={newProjectTitle}
                       onChange={(e) => setNewProjectTitle(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") {
+                        if (e.key === "Enter" && !isImeComposing(e)) {
                           handleCreateProject()
-                        } else if (e.key === "Escape") {
+                        } else if (e.key === "Escape" && !isImeComposing(e)) {
                           setIsCreatingProject(false)
                           setNewProjectTitle("")
                         }
@@ -936,9 +937,9 @@ export const Sidebar = ({
                           value={editProjectTitle}
                           onChange={(e) => setEditProjectTitle(e.target.value)}
                           onKeyDown={(e) => {
-                            if (e.key === "Enter") {
+                            if (e.key === "Enter" && !isImeComposing(e)) {
                               saveProjectEdit(folder.id, folder.title)
-                            } else if (e.key === "Escape") {
+                            } else if (e.key === "Escape" && !isImeComposing(e)) {
                               cancelProjectEdit()
                             }
                             e.stopPropagation()
