@@ -1,4 +1,8 @@
-import { type ChatHistory, type Message } from "~/store/option"
+import type { ChatHistory, Message } from "~/store/option"
+import {
+  getConversationId,
+  resetConversationSession
+} from "../../utils/chat-session.ts"
 
 // A "run" is one submitted prompt, from send until its response is saved.
 // A run keeps going after the user starts a new chat or opens another one,
@@ -11,12 +15,16 @@ let chatSession = 0
 // is detected through the history id instead.
 export const resetChatSession = () => {
   chatSession++
+  resetConversationSession()
 }
+
+export const getChatSessionToken = () => chatSession
 
 type MessagesUpdate = Message[] | ((prev: Message[]) => Message[])
 
 export const createChatRun = ({
   getHistoryId,
+  temporaryChat = false,
   setMessages,
   setHistory,
   setHistoryId,
@@ -25,6 +33,7 @@ export const createChatRun = ({
   setAbortController
 }: {
   getHistoryId: () => string | null
+  temporaryChat?: boolean
   setMessages: (messages: MessagesUpdate) => void
   setHistory: (history: ChatHistory) => void
   setHistoryId: (id: string | null) => void
@@ -35,6 +44,9 @@ export const createChatRun = ({
   const runId = ++latestRunId
   const session = chatSession
   let ownHistoryId = getHistoryId()
+  const conversationId = getConversationId(
+    temporaryChat ? "temp" : ownHistoryId
+  )
 
   // No newer prompt has been submitted since this one.
   const isLatestRun = () => runId === latestRunId
@@ -47,6 +59,7 @@ export const createChatRun = ({
 
   return {
     historyId: ownHistoryId,
+    conversationId,
     setMessages: (messages: MessagesUpdate) => {
       if (isChatOnScreen()) setMessages(messages)
     },

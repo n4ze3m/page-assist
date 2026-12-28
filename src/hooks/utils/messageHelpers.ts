@@ -1,6 +1,10 @@
 import { notification } from "antd"
 import { useTranslation } from "react-i18next"
 import {
+  buildSaveMessageOnError,
+  buildSaveMessageOnSuccess
+} from "./save-wrappers.ts"
+import {
   saveMessageOnError as saveError,
   saveMessageOnSuccess as saveSuccess
 } from "../chat-helper"
@@ -32,45 +36,30 @@ export const validateBeforeSubmit = (selectedModel: string, t: any) => {
   return true
 }
 
-export const createSaveMessageOnSuccess = (temporaryChat: boolean, setHistoryId: (id: string) => void) => {
-  return async (e: any): Promise<string | null> => {
-    if (!temporaryChat) {
-      return await saveSuccess(e)
-    } else {
-      setHistoryId("temp")
-      return null
-    }
-  }
-}
+export const createSaveMessageOnSuccess = (
+  temporaryChat: boolean,
+  setHistoryId: (id: string) => void,
+  conversationId?: string | null
+) =>
+  buildSaveMessageOnSuccess({
+    temporaryChat,
+    setHistoryId,
+    conversationId,
+    saveSuccess
+  })
 
 export const createSaveMessageOnError = (
   temporaryChat: boolean,
   history: any,
   setHistory: (history: any) => void,
-  setHistoryId: (id: string) => void
-) => {
-  return async (e: any): Promise<string | null> => {
-    if (!temporaryChat) {
-      return await saveError(e)
-    } else {
-      setHistory([
-        ...history,
-        {
-          role: "user",
-          createdAt: Date.now(),
-          content: e.userMessage,
-          image: e.image,
-          images: e.images
-        },
-        {
-          role: "assistant",
-          createdAt: Date.now(),
-          content: e.botMessage
-        }
-      ])
-
-      setHistoryId("temp")
-      return null
-    }
-  }
-}
+  setHistoryId: (id: string) => void,
+  conversationId?: string | null
+) =>
+  buildSaveMessageOnError({
+    temporaryChat,
+    history,
+    setHistory,
+    setHistoryId,
+    conversationId,
+    saveError
+  })

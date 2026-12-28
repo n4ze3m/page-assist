@@ -17,6 +17,7 @@ import {
 import { getModelNicknameByID } from "@/db/dexie/nickname"
 import { ChatDocuments } from "@/models/ChatTypes"
 import { getTabContents } from "@/libs/get-tab-contents"
+import { resolveHistorySaveId } from "@/utils/chat-session"
 
 export const tabChatMode = async (
   message: string,
@@ -39,6 +40,7 @@ export const tabChatMode = async (
     setStreaming,
     setAbortController,
     historyId,
+    conversationId,
     setHistoryId
   }: {
     selectedModel: string
@@ -53,15 +55,18 @@ export const tabChatMode = async (
     setStreaming: (value: boolean) => void
     setAbortController: (controller: AbortController | null) => void
     historyId: string | null
+    conversationId?: string | null
     setHistoryId: (id: string) => void
   }
 ) => {
   console.log("Using tabChatMode")
+  const activeConversationId = resolveHistorySaveId(conversationId, historyId)
   const url = await getOllamaURL()
 
   const ollama = await pageAssistModel({
     model: selectedModel!,
-    baseUrl: cleanUrl(url)
+    baseUrl: cleanUrl(url),
+    conversationId: activeConversationId
   })
 
   let newMessage: Message[] = []
@@ -160,7 +165,8 @@ export const tabChatMode = async (
         .replaceAll("{question}", message)
       const questionOllama = await pageAssistModel({
         model: selectedModel!,
-        baseUrl: cleanUrl(url)
+        baseUrl: cleanUrl(url),
+        conversationId: activeConversationId
       })
       const response = await questionOllama.invoke(promptForQuestion)
       query = response.content.toString()

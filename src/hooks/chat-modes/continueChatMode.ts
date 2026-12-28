@@ -13,6 +13,7 @@ import {
   mergeReasoningContent
 } from "@/libs/reasoning"
 import { systemPromptFormatter } from "@/utils/system-message"
+import { resolveHistorySaveId } from "@/utils/chat-session"
 
 export const continueChatMode = async (
   messages: Message[],
@@ -30,6 +31,7 @@ export const continueChatMode = async (
     setStreaming,
     setAbortController,
     historyId,
+    conversationId,
     setHistoryId
   }: {
     selectedModel: string
@@ -43,17 +45,20 @@ export const continueChatMode = async (
     setStreaming: (value: boolean) => void
     setAbortController: (controller: AbortController | null) => void
     historyId: string | null
+    conversationId?: string | null
     setHistoryId: (id: string) => void
   }
 ) => {
   console.log("Using continueChatMode")
+  const activeConversationId = resolveHistorySaveId(conversationId, historyId)
   const url = await getOllamaURL()
   let promptId: string | undefined = selectedSystemPrompt
   let promptContent: string | undefined = undefined
 
   const ollama = await pageAssistModel({
     model: selectedModel!,
-    baseUrl: cleanUrl(url)
+    baseUrl: cleanUrl(url),
+    conversationId: activeConversationId
   })
 
   let newMessage: Message[] = []

@@ -209,7 +209,7 @@ export const Sidebar = ({
       const chatHistory = formatToConversationHistory(history)
       const model = selectedModel
 
-      const generatedTitle = await generateTitle(model, chatHistory, chat.title)
+      const generatedTitle = await generateTitle(model, chatHistory, chat.title, chat.id)
       if (generatedTitle && generatedTitle !== chat.title) {
         setEditTitle(generatedTitle)
       }

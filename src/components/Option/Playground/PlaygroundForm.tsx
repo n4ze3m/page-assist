@@ -63,7 +63,8 @@ export const PlaygroundForm = ({ dropedFile }: Props) => {
     chatMode,
     speechToTextLanguage,
     stopStreamingRequest,
-    streaming: isSending,
+    streaming,
+    temporaryChatSaving,
     webSearch,
     setWebSearch,
     selectedQuickPrompt,
@@ -83,6 +84,8 @@ export const PlaygroundForm = ({ dropedFile }: Props) => {
     removeUploadedFile,
     clearUploadedFiles
   } = useMessageOption()
+
+  const isSending = streaming || (temporaryChat && temporaryChatSaving)
 
   const [autoSubmitVoiceMessage] = useStorage("autoSubmitVoiceMessage", false)
 
@@ -424,6 +427,12 @@ export const PlaygroundForm = ({ dropedFile }: Props) => {
       selectedDocuments.length === 0 &&
       uploadedFiles.length === 0
     ) {
+      return
+    }
+
+    // A temporary-chat save is in flight. Keep the composer contents intact
+    // and let the user resend once the save finishes.
+    if (isSending) {
       return
     }
 
@@ -1057,7 +1066,7 @@ export const PlaygroundForm = ({ dropedFile }: Props) => {
                           </Tooltip>
                         )}
 
-                        {isSending && !enableMessageQueue ? (
+                        {streaming && !enableMessageQueue ? (
                           <Tooltip title={t("tooltip.stopStreaming")}>
                             <button
                               type="button"
@@ -1068,7 +1077,7 @@ export const PlaygroundForm = ({ dropedFile }: Props) => {
                           </Tooltip>
                         ) : (
                           <div className="inline-flex items-center gap-2">
-                            {isSending && (
+                            {streaming && (
                               <Tooltip title={t("tooltip.stopStreaming")}>
                                 <button
                                   type="button"

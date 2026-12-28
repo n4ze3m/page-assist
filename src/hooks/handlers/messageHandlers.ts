@@ -6,6 +6,8 @@ import {
   updateMessageByIndex
 } from "@/db/dexie/helpers"
 import { validateBeforeSubmit } from "../utils/messageHelpers"
+import { isTemporaryChatSaving } from "../utils/temporary-chat-save"
+import { getConversationId } from "@/utils/chat-session"
 import { generateBranchMessage } from "@/db/dexie/branch"
 import { getPromptById, getSessionFiles, UploadedFile } from "@/db"
 
@@ -29,6 +31,7 @@ export const createRegenerateLastMessage = ({
   onSubmit: (params: any) => Promise<void>
 }) => {
   return async () => {
+    if (isTemporaryChatSaving(getConversationId("temp"))) return
     const currentHistory =
       typeof history === "function" ? history() : history
     const currentMessages =
@@ -96,6 +99,7 @@ export const createEditMessage = ({
     isHuman: boolean,
     isSend: boolean
   ) => {
+    if (isTemporaryChatSaving(getConversationId("temp"))) return
     const currentMessages =
       typeof messages === "function" ? messages() : messages
     const currentHistory =

@@ -1,8 +1,15 @@
 import React from "react"
 import { type ChatHistory, type Message } from "~/store/option"
 import { useStoreMessageOption } from "~/store/option"
-import { removeMessageUsingHistoryId, saveHistory, saveMessage } from "@/db/dexie/helpers"
+import {
+  deleteByHistoryId,
+  removeMessageUsingHistoryId,
+  saveHistoryWithResult,
+  saveMessage
+} from "@/db/dexie/helpers"
+import { PageAssistDatabase } from "@/db/dexie/chat"
 import { useNavigate } from "react-router-dom"
+import { useQueryClient } from "@tanstack/react-query"
 import { notification } from "antd"
 import { useTranslation } from "react-i18next"
 import { usePageAssist } from "@/context"
@@ -20,7 +27,12 @@ import {
   createSaveMessageOnSuccess,
   createSaveMessageOnError
 } from "./utils/messageHelpers"
-import { createChatRun, resetChatSession } from "./utils/chatRun"
+import { createChatRun, getChatSessionToken, resetChatSession } from "./utils/chatRun"
+import {
+  createActiveChatCheck,
+  isTemporaryChatSaving,
+  saveTemporaryChatSession
+} from "./utils/temporary-chat-save"
 import {
   createRegenerateLastMessage,
   createEditMessage,
@@ -33,8 +45,10 @@ import { generateID } from "@/db/dexie/helpers"
 import { UploadedFile } from "@/db/dexie/types"
 import { updatePageTitle } from "@/utils/update-page-title"
 import { generateTitle } from "@/services/title"
+import { clearTemporaryConversationId, getConversationId } from "@/utils/chat-session"
 
 export const useMessageOption = () => {
+  const queryClient = useQueryClient()
   const {
     controller: abortController,
     setController: setAbortController,
@@ -67,6 +81,7 @@ export const useMessageOption = () => {
     setSelectedKnowledge,
     temporaryChat,
     setTemporaryChat,
+    temporaryChatSaving,
     useOCR,
     setUseOCR,
     documentContext,
@@ -232,6 +247,7 @@ export const useMessageOption = () => {
     // if the user moves to another chat before the response has finished.
     const run = createChatRun({
       getHistoryId: () => useStoreMessageOption.getState().historyId,
+      temporaryChat,
       setMessages,
       setHistory,
       setHistoryId,
@@ -241,13 +257,15 @@ export const useMessageOption = () => {
     })
     const saveMessageOnSuccess = createSaveMessageOnSuccess(
       temporaryChat,
-      run.setHistoryId as (id: string) => void
+      run.setHistoryId as (id: string) => void,
+      run.conversationId
     )
     const saveMessageOnError = createSaveMessageOnError(
       temporaryChat,
       history,
       run.setHistory,
-      run.setHistoryId as (id: string) => void
+      run.setHistoryId as (id: string) => void,
+      run.conversationId
     )
 
     const chatModeParams = {
@@ -265,6 +283,7 @@ export const useMessageOption = () => {
       setStreaming: run.setStreaming,
       setAbortController: run.setAbortController,
       historyId: run.historyId,
+      conversationId: run.conversationId,
       setHistoryId: run.setHistoryId as (id: string) => void,
       fileRetrievalEnabled,
       setActionInfo,
@@ -482,73 +501,56 @@ export const useMessageOption = () => {
   )
 
   const saveTemporaryChat = async () => {
-    if (!temporaryChat || messages.length === 0) {
-      return
-    }
-
+    const db = new PageAssistDatabase()
+    const initialHistoryId = useStoreMessageOption.getState().historyId
+    const tempId = getConversationId("temp")
+    if (isTemporaryChatSaving(tempId)) return
+    const setTemporaryChatSaving =
+      useStoreMessageOption.getState().setTemporaryChatSaving
+    setTemporaryChatSaving(true)
     try {
-      // Generate title from the first user message
-      const firstUserMessage = messages.find((msg) => !msg.isBot)?.message || "Untitled Chat"
-      const title = await generateTitle(selectedModel, history, firstUserMessage)
-
-      // Determine message source based on context
-      const messageSource = "web-ui" as const
-
-      // Create new history record
-      const newHistory = await saveHistory(
-        title,
-        chatMode === "rag",
-        messageSource
-      )
-
-      let timeOffset = 0
-
-      // Save all messages to the new history
-      for (const msg of messages) {
-        await saveMessage({
-          history_id: newHistory.id,
-          name: selectedModel,
-          role:
-            msg.messageKind === "tool_result"
-              ? "tool"
-              : msg.isBot
-                ? "assistant"
-                : "user",
-          content: msg.message,
-          images: msg.images || [],
-          source: msg.sources || [],
-          time: ++timeOffset,
-          message_type: "normal",
-          generationInfo: msg.generationInfo,
-          reasoning_time_taken: msg.reasoning_time_taken || 0,
-          documents: msg.documents,
-          messageKind: msg.messageKind,
-          toolCalls: msg.toolCalls,
-          toolCallId: msg.toolCallId,
-          toolName: msg.toolName,
-          toolServerName: msg.toolServerName,
-          toolError: msg.toolError
-        })
+      return await saveTemporaryChatSession({
+        temporaryChat,
+        messages,
+        history,
+        selectedModel,
+        chatMode,
+        getConversationId,
+        clearTemporaryConversationId,
+        getChatSessionToken,
+        isStillActiveChat: createActiveChatCheck(
+          initialHistoryId,
+          () => useStoreMessageOption.getState()
+        ),
+        getHistoryInfo: (id) => db.getHistoryInfo(id),
+        generateTitle,
+        saveHistoryWithResult,
+        saveMessage,
+        deleteByHistoryId,
+        applySavedChat: (newHistoryId, title) => {
+          setHistoryId(newHistoryId)
+          setTemporaryChat(false)
+          updatePageTitle(title)
+        },
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: ["fetchChatHistory"] })
+          notification.success({
+            message: t("chatSaved"),
+            description: t("temporaryChatSavedSuccessfully")
+          })
+        },
+        onError: (error) => {
+          console.error("Error saving temporary chat:", error)
+          notification.error({
+            message: t("error"),
+            description: t("failedToSaveTemporaryChat")
+          })
+        }
+      })
+    } finally {
+      if (!isTemporaryChatSaving(tempId)) {
+        setTemporaryChatSaving(false)
       }
-
-      // Update state to convert temporary chat to permanent
-      setHistoryId(newHistory.id)
-      setTemporaryChat(false)
-      updatePageTitle(title)
-
-      // Show success notification
-      notification.success({
-        message: t("chatSaved"),
-        description: t("temporaryChatSavedSuccessfully")
-      })
-
-      return newHistory.id
-    } catch (error) {
-      console.error("Error saving temporary chat:", error)
-      notification.error({
-        message: t("error"),
-        description: t("failedToSaveTemporaryChat")
-      })
     }
   }
 
@@ -589,6 +591,7 @@ export const useMessageOption = () => {
     ttsEnabled,
     temporaryChat,
     setTemporaryChat,
+    temporaryChatSaving,
     useOCR,
     setUseOCR,
     defaultInternetSearchOn,

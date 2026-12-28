@@ -65,6 +65,8 @@ export const ProviderIcons = ({
       return <CpuIcon className={className} />
     case "openai":
       return <OpenAiIcon className={className} />
+    case "opencode-go":
+      return <CpuIcon className={className} />
     case "together":
       return <TogtherMonoIcon className={className} />
     case "openrouter":

@@ -25,6 +25,7 @@ import { UploadedFile } from "@/db/dexie/types"
 import { getSystemPromptForWeb, isQueryHaveWebsite } from "@/web/web"
 import { PAMemoryVectorStore } from "@/libs/PAMemoryVectorStore"
 import { getMaxContextSize } from "@/services/kb"
+import { resolveHistorySaveId } from "@/utils/chat-session"
 
 export const documentChatMode = async (
   message: string,
@@ -46,6 +47,7 @@ export const documentChatMode = async (
     setStreaming,
     setAbortController,
     historyId,
+    conversationId,
     setHistoryId,
     fileRetrievalEnabled,
     setActionInfo,
@@ -64,12 +66,14 @@ export const documentChatMode = async (
     setStreaming: (value: boolean) => void
     setAbortController: (controller: AbortController | null) => void
     historyId: string | null
+    conversationId?: string | null
     setHistoryId: (id: string) => void
     fileRetrievalEnabled: boolean
     setActionInfo: (actionInfo: string | null) => void
     webSearch: boolean
   }
 ) => {
+  const activeConversationId = resolveHistorySaveId(conversationId, historyId)
   const url = await getOllamaURL()
   const userDefaultModelSettings = await getAllDefaultModelSettings()
 
@@ -87,7 +91,8 @@ export const documentChatMode = async (
   const allFiles = [...sessionFiles, ...newFiles]
   const ollama = await pageAssistModel({
     model: selectedModel!,
-    baseUrl: cleanUrl(url)
+    baseUrl: cleanUrl(url),
+    conversationId: activeConversationId
   })
 
   let newMessage: Message[] = []
@@ -179,7 +184,8 @@ export const documentChatMode = async (
         .replaceAll("{question}", message)
       const questionModel = await pageAssistModel({
         model: selectedModel!,
-        baseUrl: cleanUrl(url)
+        baseUrl: cleanUrl(url),
+        conversationId: activeConversationId
       })
 
       let questionMessage = await humanMessageFormatter({
@@ -251,7 +257,8 @@ export const documentChatMode = async (
         .replaceAll("{question}", message)
       const questionOllama = await pageAssistModel({
         model: selectedModel!,
-        baseUrl: cleanUrl(url)
+        baseUrl: cleanUrl(url),
+        conversationId: activeConversationId
       })
       const response = await questionOllama.invoke(promptForQuestion)
       query = response.content.toString()

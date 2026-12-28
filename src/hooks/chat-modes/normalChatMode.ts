@@ -15,6 +15,7 @@ import {
 } from "@/libs/reasoning"
 import { runMcpNormalChatMode } from "@/libs/mcp/normal-chat"
 import { getModelNicknameByID } from "@/db/dexie/nickname"
+import { resolveHistorySaveId } from "@/utils/chat-session"
 import { systemPromptFormatter } from "@/utils/system-message"
 
 export const normalChatMode = async (
@@ -37,6 +38,7 @@ export const normalChatMode = async (
     setStreaming,
     setAbortController,
     historyId,
+    conversationId,
     setHistoryId,
     uploadedFiles,
     images,
@@ -61,6 +63,7 @@ export const normalChatMode = async (
     setStreaming: (value: boolean) => void
     setAbortController: (controller: AbortController | null) => void
     historyId: string | null
+    conversationId?: string | null
     setHistoryId: (id: string) => void
     uploadedFiles?: any[]
     images?: string[]
@@ -76,6 +79,7 @@ export const normalChatMode = async (
 ) => {
   console.log("Using normalChatMode")
   setStreaming(true)
+  const activeConversationId = resolveHistorySaveId(conversationId, historyId)
   // If the tool setup fails nothing from this prompt is on screen or saved
   // yet, so the error is simply passed on to the caller to report.
   const handledByMcp = await runMcpNormalChatMode(
@@ -96,6 +100,7 @@ export const normalChatMode = async (
       setStreaming,
       setActionInfo: setActionInfo || (() => {}),
       historyId,
+      conversationId: activeConversationId,
       setHistoryId,
       uploadedFiles,
       images,
@@ -131,7 +136,8 @@ export const normalChatMode = async (
 
   const ollama = await pageAssistModel({
     model: selectedModel!,
-    baseUrl: cleanUrl(url)
+    baseUrl: cleanUrl(url),
+    conversationId: activeConversationId
   })
 
   let newMessage: Message[] = []
