@@ -38,18 +38,18 @@
         }
     },
     "copyToClipboard": "In die Zwischenablage kopieren",
-    "webSearch": "Web durchsuchen",
+    "webSearch": "Web wird durchsucht",
     "regenerate": "Neu generieren",
     "edit": "Bearbeiten",
     "delete": "Löschen",
     "continue": "Antwort fortsetzen",
-    "saveAndSubmit": "Speichern & Absenden",
+    "saveAndSubmit": "Speichern und absenden",
     "editMessage": {
         "placeholder": "Nachricht eingeben..."
     },
     "submit": "Absenden",
     "noData": "Keine Daten",
-    "noHistory": "Kein Chat-Verlauf",
+    "noHistory": "Kein Chatverlauf",
     "chatWithCurrentPage": "Mit aktueller Seite chatten",
     "beta": "Beta",
     "tts": "Vorlesen",
@@ -61,41 +61,41 @@
             "keepAlive": {
                 "label": "Aktiv halten",
                 "help": "Steuert, wie lange das Modell nach der Anfrage im Speicher geladen bleibt (Standard: 5m)",
-                "placeholder": "Geben Sie die Dauer für Aktiv halten ein (z.B. 5m, 10m, 1h)"
+                "placeholder": "z. B. 5m, 10m, 1h"
             },
             "temperature": {
                 "label": "Temperatur",
-                "placeholder": "Geben Sie den Temperaturwert ein (z.B. 0.7, 1.0)"
+                "placeholder": "z. B. 0.7, 1.0"
             },
             "numCtx": {
                 "label": "Kontextfenstergröße (num_ctx)",
                 "placeholder": "Geben Sie die Kontextfenstergröße ein (Standard: 2048)"
             },
             "numPredict": {
-                "label": "Max Tokens (num_predict)",
-                "placeholder": "Geben Sie den Max-Tokens-Wert ein (z.B. 2048, 4096)"
+                "label": "Maximale Token (num_predict)",
+                "placeholder": "z. B. 2048, 4096"
             },
             "seed": {
                 "label": "Seed",
-                "placeholder": "Geben Sie den Seed-Wert ein (z.B. 1234)",
+                "placeholder": "z. B. 1234",
                 "help": "Reproduzierbarkeit der Modellausgabe"
             },
             "topK": {
                 "label": "Top K",
-                "placeholder": "Geben Sie den Top-K-Wert ein (z.B. 40, 100)"
+                "placeholder": "z. B. 40, 100"
             },
             "topP": {
                 "label": "Top P",
-                "placeholder": "Geben Sie den Top-P-Wert ein (z.B. 0.9, 0.95)"
+                "placeholder": "z. B. 0.9, 0.95"
             },
             "numGpu": {
-                "label": "Anzahl GPUs",
-                "placeholder": "Geben Sie die Anzahl der Ebenen ein, die an GPU(s) gesendet werden sollen"
+                "label": "Num GPU",
+                "placeholder": "Anzahl der Layer eingeben, die auf die GPU(s) ausgelagert werden"
             },
             "systemPrompt": {
                 "label": "Temporärer System-Prompt",
                 "placeholder": "System-Prompt eingeben",
-                "help": "Dies ist eine schnelle Möglichkeit, den System-Prompt im aktuellen Chat festzulegen, der den ausgewählten System-Prompt überschreibt, falls vorhanden."
+                "help": "So legen Sie schnell einen System-Prompt für den aktuellen Chat fest. Er überschreibt den ausgewählten System-Prompt, falls vorhanden."
             },
             "thinking": {
                 "label": "Denkmodus (Ollama)",
@@ -140,6 +140,25 @@
             "repeatLastN": {
                 "label": "Repeat Last N",
                 "placeholder": "z. B. 64, 128"
+            },
+            "tabs": {
+                "parameters": "Parameter",
+                "customBody": "Eigener Body"
+            },
+            "customBody": {
+                "label": "Eigene Body-Parameter (JSON)",
+                "help": "Werden bei OpenAI-kompatiblen Modellen in den Request-Body übernommen, z. B. {\"thinking\":{\"type\":\"enabled\"}} für DeepSeek.",
+                "invalid": "Muss ein JSON-Objekt sein, z. B. {\"key\":\"value\"}",
+                "keyPh": "Parametername",
+                "valuePh": "Wert",
+                "rowInvalid": "Ungültiger Wert für diesen Typ. Der Parameter wird erst nach der Korrektur berücksichtigt.",
+                "add": "Parameter hinzufügen",
+                "type": {
+                    "string": "Text (zum Ändern klicken)",
+                    "number": "Zahl (zum Ändern klicken)",
+                    "boolean": "Boolean (zum Ändern klicken)",
+                    "json": "JSON (zum Ändern klicken)"
+                }
             }
         },
         "advanced": "Weitere Modell-Einstellungen"
@@ -151,10 +170,10 @@
         "translate": "Übersetzen",
         "custom": "Benutzerdefiniert"
     },
-    "citations": "Zitate",
+    "citations": "Quellenangaben",
     "downloadCode": "Code herunterladen",
     "date": {
-        "pinned": "Angepinnt",
+        "pinned": "Angeheftet",
         "today": "Heute",
         "yesterday": "Gestern",
         "last7Days": "Letzte 7 Tage",
@@ -162,14 +181,14 @@
     },
     "range": {
         "deleteConfirm": {
-            "pinned": "Sind Sie sicher, dass Sie alle angepinnten Nachrichten löschen möchten?",
+            "pinned": "Sind Sie sicher, dass Sie alle angehefteten Nachrichten löschen möchten?",
             "today": "Sind Sie sicher, dass Sie alle Nachrichten von heute löschen möchten?",
             "yesterday": "Sind Sie sicher, dass Sie alle Nachrichten von gestern löschen möchten?",
             "last7Days": "Sind Sie sicher, dass Sie alle Nachrichten der letzten 7 Tage löschen möchten?",
             "older": "Sind Sie sicher, dass Sie alle älteren Nachrichten löschen möchten?"
         },
         "tooltip": {
-            "pinned": "Alle angepinnten Nachrichten löschen",
+            "pinned": "Alle angehefteten Nachrichten löschen",
             "today": "Alle Nachrichten von heute löschen",
             "yesterday": "Alle Nachrichten von gestern löschen",
             "last7Days": "Alle Nachrichten der letzten 7 Tage löschen",
@@ -177,21 +196,21 @@
         }
     },
     "pin": "Anheften",
-    "unpin": "Losheften",
+    "unpin": "Lösen",
     "generationInfo": "Generierungsinformationen",
-    "sidebarChat": "Seitenleisten-Chat",
+    "sidebarChat": "Seitenpanel-Chat",
     "reasoning": {
-        "thinking": "Denke nach....",
-        "thought": "Gedanke für {{time}}",
+        "thinking": "Denkt nach...",
+        "thought": "Nachgedacht: {{time}}",
         "title": "Denkprozess",
         "expand": "Denkprozess anzeigen",
         "collapse": "Denkprozess ausblenden"
     },
-    "embeddingGen": "Erstelle Embeddings, dies kann eine Weile dauern",
-    "semanticSearch": "Führe semantische Suche durch",
-    "downloading": "Herunterladen",
+    "embeddingGen": "Embeddings werden erstellt, dies kann eine Weile dauern",
+    "semanticSearch": "Semantische Suche wird durchgeführt",
+    "downloading": "Wird heruntergeladen",
     "cancelPullingModel": {
-        "confirm": "Sind Sie sicher, dass Sie den Download abbrechen möchten? Dadurch wird der Downloadvorgang gestoppt. Laut der Ollama-Dokumentation können Sie dort weitermachen, wo Sie aufgehört haben."
+        "confirm": "Sind Sie sicher, dass Sie den Download abbrechen möchten? Der Vorgang wird dadurch gestoppt. Laut Ollama-Dokumentation können Sie ihn später an derselben Stelle fortsetzen."
     },
     "loadMore": "Mehr laden...",
     "segmented": {
@@ -199,6 +218,7 @@
         "custom": "Benutzerdefinierte Modelle"
     },
     "historiesDeleted": "{{count}} Verläufe gelöscht",
+    "historiesDeleted_one": "{{count}} Verlauf gelöscht",
     "deleteHistoriesError": "Fehler beim Löschen der Verläufe",
     "mermaid": "Mermaid",
     "search": "Suchen",
@@ -225,10 +245,42 @@
         "action": {
             "connecting": "Verbindung zu MCP-Servern wird hergestellt",
             "loading_tools": "MCP-Tools werden geladen",
-            "awaiting_approval": "Warten auf Genehmigung zur Ausführung von {{tool}} auf {{server}}",
+            "awaiting_approval": "Genehmigung für {{tool}} auf {{server}} steht aus",
             "calling_tool": "{{tool}} wird auf {{server}} aufgerufen",
-            "waiting_result": "Warten auf {{tool}} auf {{server}}"
-        }
+            "waiting_result": "Ergebnis von {{tool}} auf {{server}} wird erwartet"
+        },
+        "alwaysAllow": "Immer erlauben",
+        "alwaysAllowHint": "Dieses Tool künftig ohne Nachfrage ausführen"
     },
-    "saveChat": "Chat speichern"
+    "saveChat": "Chat speichern",
+    "quoteReply": {
+        "reply": "Antworten",
+        "remove": "Zitat entfernen"
+    },
+    "more": "Mehr",
+    "goBack": "Zurück",
+    "loading": "Wird geladen...",
+    "rename": "Umbenennen",
+    "showCode": "Code",
+    "preview": "Vorschau",
+    "generateTitle": "Titel mit KI generieren",
+    "generateTitleError": "Titel konnte nicht generiert werden",
+    "projects": "Projekte",
+    "projectName": "Projektname",
+    "newProject": "Neues Projekt",
+    "yourChats": "Ihre Chats",
+    "deleteProjectConfirmation": "Diesen Projektordner löschen? Die Chats werden wieder unter „Ihre Chats“ angezeigt.",
+    "privateWindow": "Keine Sorge, das ist ein bekanntes Problem in Firefox: IndexedDB funktioniert im privaten Modus nicht. Bitte öffnen Sie die Erweiterung in einem normalen Fenster, um Ihren Chatverlauf zu sehen.",
+    "pageAction": "Page Action",
+    "pageActionInstall": {
+        "title": "Page Action installieren",
+        "description": "Page Action ist eine Begleiterweiterung, mit der Page Assist im aktuellen Tab Aktionen ausführen kann (klicken, tippen, navigieren und mehr). Installieren Sie sie, um diese Option zu aktivieren.",
+        "button": "Aus dem Chrome Web Store installieren"
+    },
+    "webMcp": "Seiten-Tools (WebMCP)",
+    "webMcpEmpty": {
+        "title": "Keine WebMCP-Tools auf dieser Seite",
+        "registering": "Diese Seite unterstützt WebMCP, hat aber noch keine Tools registriert. Versuchen Sie es erneut, sobald die Seite vollständig geladen ist.",
+        "unsupported": "Diese Seite stellt keine WebMCP-Tools bereit. WebMCP erfordert Chrome 150 oder höher und muss von der Website aktiv unterstützt werden."
+    }
 }

@@ -1,9 +1,10 @@
 {
     "ollamaState": {
-        "searching": "Suche nach Ihrem Ollama 🦙",
+        "searching": "Ihr Ollama wird gesucht 🦙",
         "running": "Ollama läuft 🦙",
         "notRunning": "Verbindung zu Ollama nicht möglich 🦙",
-        "connectionError": "Es scheint, dass Sie ein Verbindungsproblem haben. Bitte beachten Sie diese <anchor>Dokumentation</anchor> zur Fehlerbehebung."
+        "connectionError": "Anscheinend gibt es ein Verbindungsproblem. Hinweise zur Fehlerbehebung finden Sie in dieser <anchor>Dokumentation</anchor>.",
+        "noOllamaHint": "Sie haben Ollama nicht installiert? In den <anchor>Ollama-Einstellungen</anchor> können Sie die Ollama-Integration deaktivieren."
     },
     "formError": {
         "noModel": "Bitte wählen Sie ein Modell aus",
@@ -14,7 +15,7 @@
             "placeholder": "Nachricht eingeben..."
         },
         "webSearch": {
-            "on": "An",
+            "on": "Ein",
             "off": "Aus"
         },
         "thinking": {
@@ -26,6 +27,10 @@
                 "medium": "Mittel",
                 "high": "Hoch"
             }
+        },
+        "queue": {
+            "title": "Nachrichten in der Warteschlange",
+            "add": "Einreihen"
         }
     },
     "tooltip": {
@@ -43,7 +48,7 @@
         "mcpEmptyDesc": "Verbinden Sie MCP-Server, um Tools im Chat zu verwenden.",
         "mcpAddServer": "MCP-Server hinzufügen"
     },
-    "sendWhenEnter": "Senden bei Drücken der Eingabetaste",
+    "sendWhenEnter": "Mit Eingabetaste senden",
     "welcome": "Hallo! Wie kann ich Ihnen heute helfen?",
     "useOCR": "Text aus Bild extrahieren (OCR)",
     "fileRetrievalEnabled": "RAG für Dokumente aktivieren"

@@ -1,7 +1,7 @@
 {
     "settings": "OpenAI-kompatible API",
     "heading": "OpenAI-kompatible API",
-    "subheading": "Verwalten und konfigurieren Sie hier Ihre OpenAI-API-kompatiblen Anbieter.",
+    "subheading": "Verwalten und konfigurieren Sie hier Ihre Anbieter mit OpenAI-kompatibler API.",
     "addBtn": "Anbieter hinzufügen",
     "table": {
         "name": "Anbietername",
@@ -17,14 +17,15 @@
         },
         "baseUrl": {
             "label": "Basis-URL",
-            "help": "Die Basis-URL des OpenAI-API-Anbieters. z.B. (http://localhost:1234/v1)",
+            "help": "Die Basis-URL des OpenAI-API-Anbieters, z. B. http://localhost:1234/v1",
             "required": "Basis-URL ist erforderlich.",
             "placeholder": "Basis-URL eingeben"
         },
         "apiKey": {
             "label": "API-Schlüssel",
             "required": "API-Schlüssel ist erforderlich.",
-            "placeholder": "API-Schlüssel eingeben"
+            "placeholder": "API-Schlüssel eingeben",
+            "create": "API-Schlüssel erstellen"
         },
         "submit": "Speichern",
         "update": "Aktualisieren",
@@ -34,8 +35,30 @@
             "subheading": "Bitte wählen Sie die Chat-Modelle aus, die Sie mit diesem Anbieter verwenden möchten.",
             "success": "Neue Modelle erfolgreich hinzugefügt."
         },
-        "tipLMStudio": "Page Assist wird automatisch die Modelle abrufen, die Sie in LM Studio geladen haben. Sie müssen sie nicht manuell hinzufügen.",
-        "titleEdit": "Anbieter bearbeiten"
+        "tipLMStudio": "Page Assist ruft die Modelle, die Sie in LM Studio geladen haben, automatisch ab. Sie müssen sie nicht manuell hinzufügen.",
+        "vertex": {
+            "projectId": {
+                "label": "Google-Cloud-Projekt-ID",
+                "required": "Bitte geben Sie Ihre Google-Cloud-Projekt-ID ein",
+                "placeholder": "my-gcp-project-123456"
+            },
+            "location": {
+                "label": "Standort/Region",
+                "required": "Bitte wählen Sie einen Standort aus"
+            },
+            "serviceAccount": {
+                "label": "Dienstkonto-JSON",
+                "required": "Bitte fügen Sie Ihr Dienstkonto-JSON oder ein Zugriffstoken ein",
+                "help": "Laden Sie die Schlüsseldatei Ihres Dienstkontos hoch oder fügen Sie den JSON-Inhalt hier ein. Er wird lokal gespeichert und dient dazu, in Ihrem Browser kurzlebige Zugriffstoken zu erzeugen. Sie können stattdessen auch direkt ein Zugriffstoken einfügen.",
+                "upload": "JSON-Datei hochladen",
+                "uploaded": "Dienstkonto aus Datei geladen.",
+                "invalid": "Diese Datei enthält kein gültiges JSON."
+            }
+        },
+        "titleEdit": "Anbieter bearbeiten",
+        "fixCors": {
+            "label": "CORS-Probleme beheben"
+        }
     },
     "addSuccess": "Anbieter erfolgreich hinzugefügt.",
     "deleteSuccess": "Anbieter erfolgreich gelöscht.",
@@ -43,11 +66,11 @@
     "delete": "Löschen",
     "edit": "Bearbeiten",
     "newModel": "Modelle zum Anbieter hinzufügen",
-    "noNewModel": "Für LMStudio, Ollama, Llamafile, holen wir die Daten dynamisch. Keine manuelle Hinzufügung erforderlich.",
+    "noNewModel": "Bei LMStudio, Ollama und Llamafile werden die Modelle dynamisch abgerufen. Sie müssen nichts manuell hinzufügen.",
     "searchModel": "Modell suchen",
     "selectAll": "Alle auswählen",
     "save": "Speichern",
-    "saving": "Speichern...",
+    "saving": "Wird gespeichert...",
     "manageModels": {
         "columns": {
             "name": "Modellname",
@@ -68,7 +91,7 @@
             "form": {
                 "name": {
                     "label": "Modell-ID",
-                    "placeholder": "llama3.2",
+                    "placeholder": "deepseek-v3.1",
                     "required": "Modell-ID ist erforderlich."
                 },
                 "provider": {
@@ -77,7 +100,8 @@
                     "required": "Anbieter ist erforderlich."
                 },
                 "type": {
-                    "label": "Modelltyp"
+                    "label": "Modelltyp",
+                    "required": "Modelltyp ist erforderlich."
                 }
             },
             "titleEdit": "Benutzerdefiniertes Modell bearbeiten"
@@ -88,14 +112,14 @@
         "chat": "Chat-Modell",
         "embedding": "Embedding-Modell",
         "chatInfo": "wird für Chat-Vervollständigung und Gesprächsgenerierung verwendet",
-        "embeddingInfo": "wird für RAG und andere semantische suchbezogene Aufgaben verwendet."
+        "embeddingInfo": "wird für RAG und andere Aufgaben rund um die semantische Suche verwendet."
     },
     "nicknameModal": {
-        "title": "Modell-Spitznamen hinzufügen / bearbeiten",
+        "title": "Modell-Spitznamen hinzufügen/bearbeiten",
         "form": {
             "modelName": {
                 "label": "Modellname",
-                "placeholder": "Modellname eingeben",
+                "placeholder": "Modellnamen eingeben",
                 "required": "Modellname ist erforderlich."
             },
             "modelAvatar": {
