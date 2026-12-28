@@ -54,7 +54,8 @@ export const streamDownload = async (url: string, model: string) => {
   const reader = response.body?.getReader()
   const decoder = new TextDecoder()
 
-  let isSuccess = true
+  let buffer = ""
+  let isSuccess = false
   let isCancelled = false
 
   while (true) {
@@ -75,30 +76,36 @@ export const streamDownload = async (url: string, model: string) => {
       break
     }
 
-    const text = decoder.decode(value)
-    try {
-      const json = JSON.parse(text.trim()) as {
-        status: string
-        total?: number
-        completed?: number
-      }
-      if (json.total && json.completed) {
-        setBadgeText({
-          text: progressHuman(json.completed, json.total)
-        })
-        setBadgeBackgroundColor({ color: "#0000FF" })
-      } else {
-        setBadgeText({ text: "🏋️‍♂️" })
-        setBadgeBackgroundColor({ color: "#FFFFFF" })
-      }
+    // A network chunk can hold several lines, or only a part of one.
+    buffer += decoder.decode(value, { stream: true })
+    const lines = buffer.split("\n")
+    buffer = lines.pop() || ""
 
-      setTitle({ title: json.status })
+    for (const line of lines) {
+      try {
+        const json = JSON.parse(line) as {
+          status: string
+          total?: number
+          completed?: number
+        }
+        if (json.total && json.completed) {
+          setBadgeText({
+            text: progressHuman(json.completed, json.total)
+          })
+          setBadgeBackgroundColor({ color: "#0000FF" })
+        } else {
+          setBadgeText({ text: "🏋️‍♂️" })
+          setBadgeBackgroundColor({ color: "#FFFFFF" })
+        }
 
-      if (json.status === "success") {
-        isSuccess = true
+        setTitle({ title: json.status })
+
+        if (json.status === "success") {
+          isSuccess = true
+        }
+      } catch (e) {
+        console.error(e)
       }
-    } catch (e) {
-      console.error(e)
     }
   }
 
