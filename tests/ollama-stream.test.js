@@ -61,3 +61,24 @@ test("a stats-only final packet emits just the metadata chunk", async () => {
   expect(chunks[0].text).toBe("")
   expect(chunks[0].generationInfo.eval_count).toBe(3)
 })
+
+test("keeps characters that are split between network chunks", async () => {
+  const text = "你好，世界 🎉"
+  const bytes = new TextEncoder().encode(
+    JSON.stringify({
+      done: false,
+      message: { role: "assistant", content: text }
+    }) + "\n"
+  )
+  const body = new ReadableStream({
+    start(controller) {
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte))
+      controller.close()
+    }
+  })
+  spyOn(globalThis, "fetch").mockResolvedValue(new Response(body))
+  const model = new ChatOllama({ model: "gpt-oss:20b" })
+  const chunks = await Array.fromAsync(model._streamResponseChunks([], {}))
+
+  expect(chunks.map((chunk) => chunk.text).join("")).toBe(text)
+})

@@ -196,7 +196,7 @@ async function* createOllamaStream(
   const decoder = new TextDecoder()
   let extra = ""
   for await (const chunk of stream) {
-    const decoded = extra + decoder.decode(chunk)
+    const decoded = extra + decoder.decode(chunk, { stream: true })
     const lines = decoded.split("\n")
     extra = lines.pop() || ""
     for (const line of lines) {
