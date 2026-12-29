@@ -232,5 +232,11 @@ export const OAI_API_PROVIDERS: OAIApiProvider[] = [
     value: "trueopen",
     baseUrl: "https://llm.trueopen.ai/v1",
     apiKeyUrl: "https://platform.trueopen.ai/keys"
+  },
+  {
+    label: "Flatkey",
+    value: "flatkey",
+    baseUrl: "https://router.flatkey.ai/v1",
+    apiKeyUrl: "https://console.flatkey.ai/keys"
   }
 ]
