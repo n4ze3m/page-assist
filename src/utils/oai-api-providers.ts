@@ -148,6 +148,11 @@ export const OAI_API_PROVIDERS: OAIApiProvider[] = [
     baseUrl: "http://localhost:8000/v1"
   },
   {
+    label: "Rapid-MLX",
+    value: "rapidmlx",
+    baseUrl: "http://localhost:8000/v1"
+  },
+  {
     label: "Moonshot",
     value: "moonshot",
     baseUrl: "https://api.moonshot.ai/v1",
