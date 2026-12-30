@@ -19,10 +19,13 @@ import { kagiAPISearch } from "./search-engines/kagi-api"
 import { perplexityAPISearch } from "./search-engines/perplexity-api"
 import { serplyAPISearch } from "./search-engines/serply-api"
 import { sofyaAPISearch } from "./search-engines/sofya-api"
+import { searchAPISearch } from "./search-engines/searchapi"
 
 interface ProviderResults {
   url: any
   content: string | null
+  // Site of the result when `url` does not show it (a redirect link).
+  domain?: string
 }
 
 interface SearchProviderResult {
@@ -40,6 +43,9 @@ const getHostName = (url: string) => {
     return ""
   }
 }
+
+const getResultHostName = (result: ProviderResults) =>
+  result.domain || getHostName(result.url)
 
 const searchWeb = (provider: string, query: string) => {
   switch (provider) {
@@ -77,6 +83,8 @@ const searchWeb = (provider: string, query: string) => {
       return serplyAPISearch(query)
     case "sofya-api":
       return sofyaAPISearch(query)
+    case "searchapi":
+      return searchAPISearch(query)
     default:
       return webGoogleSearch(query)
   }
@@ -107,7 +115,7 @@ const filterResultsByDomain = (
   // First, filter out blocked domains
   if (blockedDomainList && blockedDomainList.length > 0) {
     filteredResults = filteredResults.filter((result) => {
-      const hostname = getHostName(result.url)
+      const hostname = getResultHostName(result)
       return !blockedDomainList.some((domain) => {
         const cleanDomain = domain.trim().toLowerCase()
         return hostname.toLowerCase().includes(cleanDomain) || cleanDomain.includes(hostname.toLowerCase())
@@ -118,7 +126,7 @@ const filterResultsByDomain = (
   // Then, if allow list exists, only keep those domains
   if (domainFilterList && domainFilterList.length > 0) {
     filteredResults = filteredResults.filter((result) => {
-      const hostname = getHostName(result.url)
+      const hostname = getResultHostName(result)
       return domainFilterList.some((domain) => {
         const cleanDomain = domain.trim().toLowerCase()
         return hostname.toLowerCase().includes(cleanDomain) || cleanDomain.includes(hostname.toLowerCase())
@@ -164,7 +172,7 @@ export const searchWebForAgent = async (
       results: filtered.map((result) => ({
         url: result.url,
         content: result.content || "",
-        hostname: getHostName(result.url)
+        hostname: getResultHostName(result)
       }))
     }
   }
@@ -184,7 +192,7 @@ export const searchWebForAgent = async (
       results: filtered.map((result) => ({
         url: result.url,
         content: result.content || "",
-        hostname: getHostName(result.url)
+        hostname: getResultHostName(result)
       }))
     }
   }
@@ -200,7 +208,7 @@ export const searchWebForAgent = async (
     results: filtered.map((result) => ({
       url: result.url,
       content: result.content || "",
-      hostname: getHostName(result.url)
+      hostname: getResultHostName(result)
     }))
   }
 }
@@ -257,7 +265,7 @@ export const getSystemPromptForWeb = async (query: string, returnSearchResults: 
         source: urlProvided.map((result) => {
           return {
             url: result.url,
-            name: getHostName(result.url),
+            name: getResultHostName(result),
             type: "url"
           }
         })
@@ -279,7 +287,7 @@ export const getSystemPromptForWeb = async (query: string, returnSearchResults: 
       source: urlProvided.map((result) => {
         return {
           url: result.url,
-          name: getHostName(result.url),
+          name: getResultHostName(result),
           type: "url"
         }
       })
