@@ -230,5 +230,9 @@
     "cancelPullingModel": {
         "confirm": "确定要取消下载吗？这将停止下载过程。根据 Ollama 文档，您可以从中断处重新开始下载。"
     },
-    "saveChat": "保存聊天"
+    "saveChat": "保存聊天",
+    "quoteReply": {
+        "reply": "回复",
+        "remove": "移除引用"
+    }
 }
