@@ -21,12 +21,19 @@ Page Assist supports internet search which can be used with your LLM. It works s
 - Kagi Search API (Private Beta - requires API access)
 - Perplexity Search API
 - Sofya Search API
+- Context.dev (requires an API key)
 
 ## How to use Internet Search
 
 Both Sidebar and Web UI support internet search. You can use it by toggling the switch on the right side with the globe icon.
 
 ![Internet Search](https://pub-35424b4473484be483c0afa08c69e7da.r2.dev/Screenshot%202025-02-19%20203546.png)
+
+### Context.dev
+
+In **Settings → General Settings → Manage Web Search**, select **Context.dev**, enter a [Context.dev API key](https://www.context.dev/dashboard/api-keys), and save. Page Assist stores the key in local extension storage, excludes it from settings exports, and sends it with search requests to Context.dev. These requests use your account's search credits. DuckDuckGo remains the default.
+
+Context.dev returns snippets and links in both Simple and Deep Search modes. The provider does not fetch the linked pages.
 
 ## Update Search Prompt
 

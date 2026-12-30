@@ -9,6 +9,7 @@ const TOTAL_SEARCH_RESULTS = 2
 const DEFAULT_PROVIDER = "duckduckgo"
 
 const AVAILABLE_PROVIDERS = ["google", "duckduckgo"] as const
+export const CONTEXT_DEV_API_KEY_STORAGE_KEY = "contextDevApiKey"
 
 export const getIsSimpleInternetSearch = async () => {
   try {
@@ -124,6 +125,14 @@ export const getSofyaApiKey = async () => {
   const sofyaApiKey = await storage2.get("sofyaApiKey")
   return sofyaApiKey || ""
 }
+
+export const getContextDevApiKey = async () => {
+  const apiKey = await storage2.get<string>(CONTEXT_DEV_API_KEY_STORAGE_KEY)
+  return typeof apiKey === "string" ? apiKey : ""
+}
+
+export const isValidContextDevApiKey = (apiKey: string) =>
+  /^[A-Za-z0-9._~+/-]+=*$/.test(apiKey.trim())
 
 export const getTavilyApiKey = async () => {
   const tavilyApiKey = await storage2.get("tavilyApiKey")
@@ -248,6 +257,7 @@ export const getSearchSettings = async () => {
     perplexityApiKey,
     serplyApiKey,
     sofyaApiKey,
+    contextDevApiKey,
     domainFilterList,
     blockedDomainList
   ] = await Promise.all([
@@ -269,6 +279,7 @@ export const getSearchSettings = async () => {
     getPerplexityApiKey(),
     getSerplyApiKey(),
     getSofyaApiKey(),
+    getContextDevApiKey(),
     getDomainFilterList(),
     getBlockedDomainList()
   ])
@@ -292,6 +303,7 @@ export const getSearchSettings = async () => {
     perplexityApiKey,
     serplyApiKey,
     sofyaApiKey,
+    contextDevApiKey,
     domainFilterList,
     blockedDomainList
   }
@@ -316,6 +328,7 @@ export const setSearchSettings = async ({
   perplexityApiKey,
   serplyApiKey,
   sofyaApiKey,
+  contextDevApiKey,
   domainFilterList,
   blockedDomainList
 }: {
@@ -337,9 +350,14 @@ export const setSearchSettings = async ({
   perplexityApiKey: string
   serplyApiKey: string
   sofyaApiKey: string
+  contextDevApiKey: string
   domainFilterList: string[]
   blockedDomainList: string[]
 }) => {
+  const useContextDev = searchProvider === "context-dev"
+  if (useContextDev && !isValidContextDevApiKey(contextDevApiKey)) {
+    throw new Error("A valid Context.dev API key is required")
+  }
   await Promise.all([
     setIsSimpleInternetSearch(isSimpleInternetSearch),
     setSearchProvider(searchProvider),
@@ -359,6 +377,9 @@ export const setSearchSettings = async ({
     setPerplexityApiKey(perplexityApiKey),
     setSerplyApiKey(serplyApiKey),
     setSofyaApiKey(sofyaApiKey),
+    ...(useContextDev
+      ? [storage2.set(CONTEXT_DEV_API_KEY_STORAGE_KEY, contextDevApiKey.trim())]
+      : []),
     setDomainFilterList(domainFilterList),
     setBlockedDomainList(blockedDomainList)
   ])

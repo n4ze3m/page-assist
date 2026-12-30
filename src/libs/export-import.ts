@@ -35,6 +35,13 @@ import { exportVectors, importVectorsV2 } from "@/db/dexie/vector"
 import { importKnowledge } from "@/db/knowledge"
 import { importVectors } from "@/db/vector"
 import { getStorageSyncEnabled } from "@/services/app"
+import { CONTEXT_DEV_API_KEY_STORAGE_KEY } from "@/services/search"
+
+const withoutContextDevKey = (settings: Record<string, unknown>) => {
+  const copy = { ...settings }
+  delete copy[CONTEXT_DEV_API_KEY_STORAGE_KEY]
+  return copy
+}
 
 export const formatKnowledge = (knowledge: any[]) => {
   const kb = []
@@ -126,13 +133,13 @@ export const exportPageAssistData = async (
   }
 
   if (wants("storageLocal")) {
-    data.storageLocal = await browser.storage.local.get()
+    data.storageLocal = withoutContextDevKey(await browser.storage.local.get())
   }
 
   if (wants("storageSync")) {
     const storageSyncEnabled = await getStorageSyncEnabled()
     data.storageSync = storageSyncEnabled
-      ? await browser.storage.sync.get()
+      ? withoutContextDevKey(await browser.storage.sync.get())
       : {}
   }
 
@@ -403,7 +410,7 @@ export const importPageAssistDataFromObject = async (
     data?.storageLocal &&
     typeof data.storageLocal === "object"
   ) {
-    await browser.storage.local.set(data.storageLocal)
+    await browser.storage.local.set(withoutContextDevKey(data.storageLocal))
   }
 
   if (wants("storageSync")) {
@@ -413,7 +420,7 @@ export const importPageAssistDataFromObject = async (
       data?.storageSync &&
       typeof data.storageSync === "object"
     ) {
-      await browser.storage.sync.set(data.storageSync)
+      await browser.storage.sync.set(withoutContextDevKey(data.storageSync))
     }
   }
 }

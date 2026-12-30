@@ -1,5 +1,9 @@
 import { SaveButton } from "@/components/Common/SaveButton"
-import { getSearchSettings, setSearchSettings } from "@/services/search"
+import {
+  getSearchSettings,
+  isValidContextDevApiKey,
+  setSearchSettings
+} from "@/services/search"
 import { ALL_GOOGLE_DOMAINS } from "@/utils/google-domains"
 import { SUPPORTED_SEARCH_PROVIDERS } from "@/utils/search-provider"
 import { useForm } from "@mantine/form"
@@ -30,6 +34,7 @@ export const SearchModeSettings = () => {
       perplexityApiKey: "",
       serplyApiKey: "",
       sofyaApiKey: "",
+      contextDevApiKey: "",
       domainFilterList: [] as string[],
       blockedDomainList: [] as string[]
     }
@@ -47,6 +52,9 @@ export const SearchModeSettings = () => {
   if (status === "pending" || status === "error") {
     return <Skeleton active />
   }
+
+  const contextDevKeyInvalid = form.values.searchProvider === "context-dev" &&
+    !isValidContextDevApiKey(form.values.contextDevApiKey)
 
   return (
     <div>
@@ -336,6 +344,29 @@ export const SearchModeSettings = () => {
             </div>
           </>
         )}
+        {form.values.searchProvider === "context-dev" && (
+          <div className="flex sm:flex-row flex-col space-y-4 sm:space-y-0 sm:justify-between">
+            <label htmlFor="context-dev-api-key" className="text-gray-700 dark:text-neutral-50">
+              {t("generalSettings.webSearch.contextDevApi.label", "Context.dev API Key")}
+            </label>
+            <div>
+              <Input.Password
+                id="context-dev-api-key"
+                required
+                autoComplete="off"
+                aria-invalid={contextDevKeyInvalid}
+                aria-describedby={contextDevKeyInvalid ? "context-dev-key-help" : undefined}
+                className="w-full mt-4 sm:mt-0 sm:w-[200px]"
+                {...form.getInputProps("contextDevApiKey")}
+              />
+              {contextDevKeyInvalid && (
+                <p id="context-dev-key-help" className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  {t("generalSettings.webSearch.contextDevApi.invalid", "Enter a valid API key to save.")}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="flex sm:flex-row flex-col space-y-4 sm:space-y-0 sm:justify-between">
           <span className="text-gray-700 dark:text-neutral-50 ">
@@ -434,7 +465,7 @@ export const SearchModeSettings = () => {
         </div>
 
         <div className="flex justify-end">
-          <SaveButton btnType="submit" />
+          <SaveButton btnType="submit" disabled={contextDevKeyInvalid} />
         </div>
       </form>
     </div>
