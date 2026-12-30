@@ -189,6 +189,10 @@
         "label": "Tavily API Key ",
         "placeholder": "Enter your Tavily API key"
       },
+      "serpApi": {
+        "label": "SerpApi API Key",
+        "placeholder": "Enter your SerpApi API key"
+      },
       "exa": {
         "label": "Exa API Key",
         "placeholder": "Enter your Exa API key"
