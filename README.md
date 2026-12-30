@@ -52,6 +52,10 @@ Checkout the Demo (v1.0.0):
   </tr>
 </table>
 
+![Exa logo](https://exa.imgix.net/site/brand/exa-mark-email.png)
+
+Sponsored by **Exa**, the search engine for AI. [Try Exa Search →](<https://exa.ai/?utm_source=github&utm_medium=readme&utm_campaign=oss_builder_grant&utm_content=oss_8d17c1ee381eba0b18b1ed7fbe5c73d0>)
+
 Interested in sponsoring Page Assist? Reach out at [me@n4ze3m.com](mailto:me@n4ze3m.com).
 
 ## Features
