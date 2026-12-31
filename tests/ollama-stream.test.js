@@ -1,8 +1,8 @@
 import { afterEach, expect, mock, spyOn, test } from "bun:test"
 
-mock.module("@/services/app", () => ({
-  getCustomOllamaHeaders: async () => ({})
-}))
+import { mockAppServices } from "./support/mock-app"
+
+mockAppServices()
 const { ChatOllama } = await import("../src/models/ChatOllama.ts")
 
 afterEach(() => mock.restore())

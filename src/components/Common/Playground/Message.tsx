@@ -1,6 +1,6 @@
 import Markdown from "../../Common/Markdown"
 import React, { useEffect } from "react"
-import { Tag, Image, Tooltip, Collapse, Popover, Avatar } from "antd"
+import { Tag, Image, Tooltip, Collapse, Popover, Avatar, message } from "antd"
 import { ActionInfo } from "./ActionInfo"
 import {
   CheckIcon,
@@ -235,6 +235,22 @@ const PlaygroundMessageComponent = (props: Props) => {
   )
   const copyableMessage = props.isBot ? primaryAssistantText : props.message
 
+  const copyMessage = async () => {
+    try {
+      await copyToClipboard({
+        text: copyableMessage,
+        formatted: copyAsFormattedText
+      })
+      setIsBtnPressed(true)
+      setTimeout(() => {
+        setIsBtnPressed(false)
+      }, 2000)
+    } catch {
+      setIsBtnPressed(false)
+      message.error(t("option:more.copy.error"))
+    }
+  }
+
   const autoCopyToClipboard = async () => {
     if (
       autoCopyResponseToClipboard &&
@@ -245,14 +261,7 @@ const PlaygroundMessageComponent = (props: Props) => {
       !props.isProcessing &&
       copyableMessage.trim().length > 0
     ) {
-      await copyToClipboard({
-        text: copyableMessage,
-        formatted: copyAsFormattedText
-      })
-      setIsBtnPressed(true)
-      setTimeout(() => {
-        setIsBtnPressed(false)
-      }, 2000)
+      await copyMessage()
     }
   }
 
@@ -524,17 +533,7 @@ const PlaygroundMessageComponent = (props: Props) => {
                 <Tooltip title={t("copyToClipboard")}>
                   <button
                     aria-label={t("copyToClipboard")}
-                    onClick={async () => {
-                      await copyToClipboard({
-                        text: copyableMessage,
-                        formatted: copyAsFormattedText
-                      })
-
-                      setIsBtnPressed(true)
-                      setTimeout(() => {
-                        setIsBtnPressed(false)
-                      }, 2000)
-                    }}
+                    onClick={copyMessage}
                     className="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 bg-gray-100 transition-colors duration-200 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 dark:border-none dark:bg-[#242424] dark:hover:bg-gray-700">
                     {!isBtnPressed ? (
                       <CopyIcon className="h-3 w-3 text-gray-400 group-hover:text-gray-500" />

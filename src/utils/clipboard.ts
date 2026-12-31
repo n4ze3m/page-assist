@@ -50,5 +50,5 @@ export const copyToClipboard = async ({
   }
 
   // Fallback to plain text copying
-  navigator.clipboard.writeText(text)
+  await navigator.clipboard.writeText(text)
 }
