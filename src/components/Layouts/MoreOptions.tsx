@@ -90,6 +90,14 @@ export const MoreOptions = ({
 }: MoreOptionsProps) => {
   const { t } = useTranslation(["option", "settings"])
   const [onShareOpen, setOnShareOpen] = useState(false)
+  const copyChat = async (text: string, formatted: boolean) => {
+    try {
+      await copyToClipboard({ text, formatted })
+      message.success(t("more.copy.success"))
+    } catch {
+      message.error(t("more.copy.error"))
+    }
+  }
   const baseItems: MenuProps["items"] = [
     {
       type: "group",
@@ -100,11 +108,7 @@ export const MoreOptions = ({
           label: t("more.copy.asText"),
           icon: <FileText className="w-4 h-4" />,
           onClick: async () => {
-            await copyToClipboard({
-              text: formatAsText(messages),
-              formatted: false
-            })
-            message.success(t("more.copy.success"))
+            await copyChat(formatAsText(messages), false)
           }
         },
         {
@@ -114,12 +118,7 @@ export const MoreOptions = ({
           ),
           icon: <FileText className="w-4 h-4" />,
           onClick: async () => {
-            const mkd = formatAsMarkdown(messages)
-            await copyToClipboard({
-              text: mkd,
-              formatted: true
-            })
-            message.success(t("more.copy.success"))
+            await copyChat(formatAsMarkdown(messages), true)
           }
         },
         {
@@ -127,11 +126,7 @@ export const MoreOptions = ({
           label: t("more.copy.asMarkdown"),
           icon: <FileCode className="w-4 h-4" />,
           onClick: async () => {
-            await copyToClipboard({
-              text: formatAsMarkdown(messages),
-              formatted: false
-            })
-            message.success(t("more.copy.success"))
+            await copyChat(formatAsMarkdown(messages), false)
           }
         }
       ]

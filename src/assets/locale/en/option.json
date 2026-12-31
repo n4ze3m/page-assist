@@ -15,7 +15,8 @@
             "group": "Copy",
             "asText": "Copy as Text",
             "asMarkdown": "Copy as Markdown",
-            "success": "Copied to clipboard!"
+            "success": "Copied to clipboard!",
+            "error": "Failed to copy to clipboard."
         },
         "download": {
             "group": "Download",
