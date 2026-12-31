@@ -25,7 +25,8 @@
         "apiKey": {
             "label": "Clé API",
             "required": "La clé API est nécessaire.",
-            "placeholder": "Entrer la clé API"
+            "placeholder": "Entrer la clé API",
+            "create": "Créer une clé API"
         },
         "submit": "Enregistrer",
         "update": "Mettre à jour",
@@ -35,7 +36,26 @@
             "subheading": "Veuillez sélectionner les modèles de chat que vous souhaitez utiliser avec ce fournisseur.",
             "success": "Nouveaux modèles ajoutés avec succès."
         },
-        "tipLMStudio": "Page Assist récupérera automatiquement les modèles que vous avez chargés sur LM Studio. Vous n'avez pas besoin de les ajouter manuellement."
+        "tipLMStudio": "Page Assist récupérera automatiquement les modèles que vous avez chargés sur LM Studio. Vous n'avez pas besoin de les ajouter manuellement.",
+        "vertex": {
+            "projectId": {
+                "label": "ID du projet Google Cloud",
+                "required": "Veuillez saisir l'ID de votre projet Google Cloud",
+                "placeholder": "my-gcp-project-123456"
+            },
+            "location": {
+                "label": "Emplacement / Région",
+                "required": "Veuillez sélectionner un emplacement"
+            },
+            "serviceAccount": {
+                "label": "JSON du compte de service",
+                "required": "Veuillez coller le JSON de votre compte de service ou un jeton d'accès",
+                "help": "Importez le fichier de clé de votre compte de service ou collez son JSON ici. Il est stocké localement et sert à générer des jetons d'accès de courte durée dans votre navigateur. Vous pouvez aussi coller directement un jeton d'accès.",
+                "upload": "Importer un fichier JSON",
+                "uploaded": "Compte de service chargé depuis le fichier.",
+                "invalid": "Ce fichier n'est pas un JSON valide."
+            }
+        }
     },
     "addSuccess": "Fournisseur ajouté avec succès.",
     "deleteSuccess": "Fournisseur supprimé avec succès.",

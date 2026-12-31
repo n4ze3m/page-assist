@@ -3,7 +3,8 @@
         "searching": "Recherche de votre Ollama 🦙",
         "running": "Ollama est en cours d'exécution 🦙",
         "notRunning": "Impossible de se connecter à Ollama 🦙",
-        "connectionError": "Il semble que vous rencontriez une erreur de connexion. Veuillez consulter cette <anchor>documentation</anchor> pour résoudre le problème."
+        "connectionError": "Il semble que vous rencontriez une erreur de connexion. Veuillez consulter cette <anchor>documentation</anchor> pour résoudre le problème.",
+        "noOllamaHint": "Ollama n'est pas installé ? Vous pouvez désactiver l'intégration Ollama dans les <anchor>Paramètres Ollama</anchor>."
     },
     "formError": {
         "noModel": "Veuillez sélectionner un modèle",
