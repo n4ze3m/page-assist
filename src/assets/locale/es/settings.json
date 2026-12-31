@@ -11,6 +11,9 @@
         "label": "Idioma",
         "placeholder": "Selecione un idioma"
       },
+      "forceRTL": {
+        "label": "Usar Siempre el Diseño de Derecha a Izquierda (RTL)"
+      },
       "darkMode": {
         "label": "Cambiar Tema",
         "options": {
@@ -62,6 +65,12 @@
       "userChatBubble": {
         "label": "Usar Burbuja de Chat para Mensajes del Usuario"
       },
+      "hideChatScrollbar": {
+        "label": "Ocultar la Barra de Desplazamiento del Chat"
+      },
+      "enableQuoteReply": {
+        "label": "Responder al Texto Seleccionado en los Mensajes del Asistente"
+      },
       "autoCopyResponseToClipboard": {
         "label": "Copiar automáticamente la respuesta al portapapeles"
       },
@@ -111,12 +120,30 @@
       "showMoreForLargeMessage": {
         "label": "Mostrar 'Ver más' para mensajes largos del usuario"
       },
+      "showMessageTimestamp": {
+        "label": "Mostrar Fecha y Hora de los Mensajes"
+      },
       "sidebarPosition": {
         "label": "Posición de la Barra Lateral",
         "options": {
           "left": "Izquierda",
           "right": "Derecha"
         }
+      },
+      "showMcpServersInChat": {
+        "label": "Mostrar el Interruptor de Servidores MCP en el Chat"
+      },
+      "enableAgentWebSearch": {
+        "label": "Usar Búsqueda Web con Agente (el modelo decide cuándo buscar y consultar páginas)"
+      },
+      "mcpHumanInLoop": {
+        "label": "Requerir aprobación antes de ejecutar herramientas MCP"
+      },
+      "webFetchPrivateApproval": {
+        "label": "Preguntar antes de que la consulta web abra direcciones de red privada"
+      },
+      "showProviderNameInModelList": {
+        "label": "Mostrar el Nombre del Proveedor en la Lista de Modelos"
       }
     },
     "sidepanelRag": {
@@ -148,6 +175,10 @@
       "searxng": {
         "url": {
           "label": "URL de SearXNG"
+        },
+        "apiKey": {
+          "label": "Clave API de SearXNG (Opcional)",
+          "placeholder": "Ingrese su clave API de SearXNG"
         }
       },
       "braveApi": {
@@ -317,8 +348,8 @@
       "actions": "Acciones"
     },
     "segmented": {
-      "custom": "Invites personnalisées",
-      "copilot": "Invites Copilot"
+      "custom": "Prompts Personalizados",
+      "copilot": "Prompts de Copilot"
     },
     "systemPrompt": "Prompt del Sistema",
     "quickPrompt": "Prompt Rápido",
@@ -446,6 +477,118 @@
     "title": "Administrar Busqueda Web",
     "heading": "Configurar Busqueda Web"
   },
+  "mcpSettings": {
+    "title": "Servidores MCP",
+    "heading": "Administrar Servidores MCP",
+    "subheading": "Agregue servidores MCP HTTP para el chat normal, con autenticación bearer y encabezados personalizados.",
+    "addBtn": "Agregar Servidor MCP",
+    "humanInLoop": {
+      "label": "Requerir aprobación antes de ejecutar herramientas MCP",
+      "description": "Recomendado para servidores MCP con permisos de escritura u otros efectos secundarios. Aun así, puede permitir o deshabilitar herramientas individuales a continuación.",
+      "enabledHint": "La intervención humana está habilitada. Las herramientas MCP pedirán aprobación antes de ejecutarse.",
+      "disabledHint": "De forma predeterminada, las herramientas MCP se ejecutan sin aprobación. Active esta opción cuando un servidor MCP pueda escribir archivos, modificar datos, enviar mensajes o realizar otros cambios."
+    },
+    "maxToolRounds": {
+      "label": "Máximo de rondas de llamadas a herramientas por mensaje",
+      "description": "Evita que un modelo llame a herramientas en un bucle infinito. Al alcanzar el límite, se le pide al modelo que responda con lo que tiene. Auméntelo para tareas largas de varios pasos."
+    },
+    "table": {
+      "name": "Nombre",
+      "url": "URL",
+      "tools": "Herramientas en Caché",
+      "status": "Validación",
+      "notValidated": "Aún sin validar",
+      "toolsUnavailable": "No hay herramientas en caché",
+      "auth": "Autenticación",
+      "enabled": "Habilitado",
+      "actions": "Acciones",
+      "toolName": "Nombre de la Herramienta",
+      "toolDescription": "Descripción"
+    },
+    "actions": {
+      "refreshTools": "Actualizar herramientas",
+      "enable": "Habilitar",
+      "disable": "Deshabilitar"
+    },
+    "status": {
+      "ready": "Herramientas disponibles: {{count}}",
+      "failed": "Error de validación",
+      "notValidated": "Sin validar",
+      "lastChecked": "Última comprobación: {{value}}"
+    },
+    "auth": {
+      "none": "Sin autenticación",
+      "bearer": "Token bearer"
+    },
+    "modal": {
+      "titleAdd": "Agregar Servidor MCP",
+      "titleEdit": "Editar Servidor MCP",
+      "deleteConfirm": "¿Borrar {{name}}?",
+      "name": {
+        "label": "Nombre del Servidor",
+        "placeholder": "Mi Servidor MCP",
+        "required": "Por favor, ingrese un nombre de servidor"
+      },
+      "url": {
+        "label": "URL del Servidor",
+        "placeholder": "https://example.com/mcp",
+        "help": "Por ahora solo se admiten endpoints MCP Streamable HTTP mediante HTTP o HTTPS.",
+        "required": "Por favor, ingrese la URL del servidor",
+        "invalid": "Por favor, ingrese una URL HTTP o HTTPS válida"
+      },
+      "transportNotice": {
+        "title": "Transportes compatibles",
+        "description": "Page Assist solo admite servidores MCP Streamable HTTP. Los endpoints SSE antiguos, como /sse o /messages?sessionId=..., no son compatibles."
+      },
+      "auth": {
+        "label": "Autenticación"
+      },
+      "bearerToken": {
+        "label": "Token Bearer",
+        "placeholder": "Ingrese el token bearer",
+        "required": "Por favor, ingrese un token bearer"
+      },
+      "enabled": {
+        "label": "Habilitar Globalmente"
+      },
+      "headers": {
+        "label": "Encabezados Personalizados",
+        "add": "Agregar Encabezado",
+        "key": {
+          "label": "Clave del Encabezado",
+          "placeholder": "X-Request-ID"
+        },
+        "value": {
+          "label": "Valor del Encabezado",
+          "placeholder": "valor"
+        }
+      },
+      "validation": {
+        "title": "Validar Herramientas",
+        "help": "Conecta con el servidor MCP, obtiene las herramientas disponibles y las guarda en caché antes de guardar. La validación requiere un endpoint MCP Streamable HTTP.",
+        "button": "Validar y Cargar Herramientas",
+        "availableTools": "Herramientas disponibles",
+        "idle": "Valide este servidor para confirmar la conexión y cargar sus herramientas disponibles.",
+        "stale": "Los datos de conexión han cambiado. Valide de nuevo para actualizar las herramientas en caché.",
+        "failed": "No se pudo validar este servidor MCP.",
+        "success": "Validado correctamente. Herramientas disponibles: {{count}}.",
+        "syncedAt": "Última sincronización: {{value}}",
+        "saveHint": "Al guardar se validará la configuración actual si la lista de herramientas en caché está desactualizada o no existe."
+      },
+      "submit": "Guardar Servidor MCP",
+      "update": "Actualizar Servidor MCP"
+    },
+    "notification": {
+      "added": "Servidor MCP agregado",
+      "updated": "Servidor MCP actualizado",
+      "deleted": "Servidor MCP borrado",
+      "validated": "Herramientas MCP cargadas: {{count}}",
+      "toolsRefreshed": "Herramientas de {{name}} actualizadas",
+      "validationFailedTitle": "Error de validación de MCP",
+      "storageBlockedTitle": "Page Assist no puede guardar datos",
+      "storageBlockedDescription": "El modo privado de Firefox no permite guardar datos en IndexedDB. Administre los servidores MCP desde una ventana normal."
+    }
+  },
   "about": {
     "title": "Sobre",
     "heading": "Sobre",
@@ -518,6 +661,11 @@
   },
   "chromeAiSettings": {
     "title": "Configuración de IA de Chrome"
+  },
+  "memory": {
+    "enableMemoryTool": {
+      "label": "Habilitar la Herramienta de Memoria"
+    }
   },
   "mermaid": "Mermaid"
 }

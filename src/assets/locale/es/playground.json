@@ -3,7 +3,8 @@
         "searching": "Buscando tu Ollama 🦙",
         "running": "Ollama está funcionando 🦙",
         "notRunning": "No fue posible conectar con Ollama 🦙",
-        "connectionError": "Hubo un error de conexión. Por favor, consulte la <anchor>documentación</anchor> para solucionar el problema."
+        "connectionError": "Hubo un error de conexión. Por favor, consulte la <anchor>documentación</anchor> para solucionar el problema.",
+        "noOllamaHint": "¿No tiene Ollama instalado? Puede deshabilitar la integración con Ollama desde la <anchor>Configuración de Ollama</anchor>."
     },
     "formError": {
         "noModel": "Por favor, selecione un modelo",
@@ -16,17 +17,35 @@
         "webSearch": {
             "on": "On",
             "off": "Off"
+        },
+        "thinking": {
+            "on": "Activado",
+            "off": "Desactivado",
+            "level": "Nivel",
+            "levels": {
+                "low": "Bajo",
+                "medium": "Medio",
+                "high": "Alto"
+            }
         }
     },
     "tooltip": {
         "searchInternet": "Buscar en Internet",
+        "thinking": "Habilitar el modo de razonamiento para ver el proceso de pensamiento del modelo",
         "speechToText": "Voz a Texto",
         "uploadImage": "Subir Imagén",
         "stopStreaming": "Parar Transmisión",
         "knowledge": "Conocimiento",
-        "clearContext": "Limpiar Contexto"
+        "vision": "[Experimental] Chat con Visión",
+        "clearContext": "Limpiar Contexto",
+        "uploadDocuments": "Subir Documentos (beta)",
+        "mcpServers": "Servidores MCP",
+        "mcpEmpty": "No hay servidores MCP configurados",
+        "mcpEmptyDesc": "Conecte servidores MCP para usar herramientas en el chat.",
+        "mcpAddServer": "Agregar Servidor MCP"
     },
     "sendWhenEnter": "Enviar cuando presione Enter",
     "welcome": "¡Hola! ¿Cómo puedo ayudarte hoy?",
-    "useOCR": "Extraer texto de imagen (OCR)"
+    "useOCR": "Extraer texto de imagen (OCR)",
+    "fileRetrievalEnabled": "Habilitar RAG para Documentos"
 }
