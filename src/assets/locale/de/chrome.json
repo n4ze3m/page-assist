@@ -1,26 +1,26 @@
 {
     "heading": "Chrome AI konfigurieren",
     "status": {
-        "label": "Chrome AI-Unterstützung für Page Assist aktivieren oder deaktivieren"
+        "label": "Chrome-AI-Unterstützung in Page Assist aktivieren oder deaktivieren"
     },
     "error": {
-        "browser_not_supported": "Diese Version von Chrome wird vom Gemini Nano-Modell nicht unterstützt. Bitte aktualisieren Sie auf Version 127 oder höher",
+        "browser_not_supported": "Diese Version von Chrome wird vom Gemini-Nano-Modell nicht unterstützt. Bitte aktualisieren Sie auf Version 138 oder höher.",
         "ai_not_supported": "Die Einstellung chrome://flags/#prompt-api-for-gemini-nano ist nicht aktiviert. Bitte aktivieren Sie sie.",
-        "ai_not_ready": "Gemini Nano ist noch nicht bereit; Sie müssen die Chrome-Einstellungen überprüfen.",
+        "ai_not_ready": "Gemini Nano ist noch nicht bereit. Bitte überprüfen Sie die Chrome-Einstellungen.",
         "internal_error": "Ein interner Fehler ist aufgetreten. Bitte versuchen Sie es später erneut."
     },
-    "errorDescription": "Um Chrome AI zu verwenden, benötigen Sie Chrome Version 138 oder höher. Befolgen Sie diese Schritte:\n\n1. Gehen Sie zu `chrome://flags/#prompt-api-for-gemini-nano` und aktivieren Sie \"Prompt API for Gemini Nano\".\n2. Starten Sie Chrome neu, um das Flag zu übernehmen.\n3. Kehren Sie zu dieser Seite zurück und klicken Sie auf \"Modell herunterladen\" — dies lädt beim ersten Mal ein 4-GB-Modell herunter.\n4. Sobald das Modell heruntergeladen wurde, kann Gemini Nano über Page Assist aktiviert werden.",
+    "errorDescription": "Um Chrome AI zu verwenden, benötigen Sie Chrome Version 138 oder höher. Befolgen Sie diese Schritte:\n\n1. Gehen Sie zu `chrome://flags/#prompt-api-for-gemini-nano` und aktivieren Sie „Prompt API for Gemini Nano“.\n2. Starten Sie Chrome neu, um das Flag zu übernehmen.\n3. Kehren Sie zu dieser Seite zurück und klicken Sie auf „Modell herunterladen“. Beim ersten Mal wird ein 4-GB-Modell heruntergeladen.\n4. Sobald das Modell heruntergeladen wurde, kann Gemini Nano über Page Assist aktiviert werden.",
     "downloadModel": "Modell herunterladen",
-    "modelDownloadWarning": "Dies wird ein Modell mit einer ungefähren Downloadgröße von 1,5 GB bis 2,4 GB herunterladen. Stellen Sie sicher, dass Sie über ausreichend Speicherplatz verfügen.",
+    "modelDownloadWarning": "Dadurch wird ein Modell mit einer Downloadgröße von etwa 1,5 GB bis 2,4 GB heruntergeladen. Stellen Sie sicher, dass Sie über ausreichend Speicherplatz verfügen.",
     "downloadModal": {
-        "title": "Gemini Nano Modell herunterladen",
+        "title": "Gemini-Nano-Modell herunterladen",
         "warning": "Großer Download erforderlich",
         "warningDescription": "Dadurch werden etwa 4 GB an Daten heruntergeladen. Stellen Sie sicher, dass Sie über ausreichend Speicherplatz und eine stabile Internetverbindung verfügen.",
         "confirm": "Jetzt herunterladen",
         "cancel": "Abbrechen",
         "downloading": "Modell wird heruntergeladen",
-        "downloadingDescription": "Gemini Nano Modell wird heruntergeladen. Dies kann je nach Internetverbindung einige Minuten dauern.",
-        "pleaseWait": "Bitte schließen Sie dieses Fenster während des Herunterladens nicht..."
+        "downloadingDescription": "Gemini-Nano-Modell wird heruntergeladen. Dies kann je nach Internetverbindung einige Minuten dauern.",
+        "pleaseWait": "Bitte schließen Sie dieses Fenster nicht, während das Modell heruntergeladen wird..."
     },
     "downloadSuccess": "Modell erfolgreich heruntergeladen!",
     "downloadError": "Modell konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut."

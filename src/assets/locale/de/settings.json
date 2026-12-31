@@ -11,6 +11,9 @@
         "label": "Sprache",
         "placeholder": "Sprache auswählen"
       },
+      "forceRTL": {
+        "label": "Immer RTL-Layout verwenden"
+      },
       "darkMode": {
         "label": "Design ändern",
         "options": {
@@ -19,12 +22,12 @@
         }
       },
       "defaultCopilotPrompt": {
-        "label": "Standardabfrage für Seitenpanel (Copilot)",
-        "placeholder": "Wählen Sie eine Aufforderung"
+        "label": "Standard-Prompt für das Seitenpanel (Copilot)",
+        "placeholder": "Prompt auswählen"
       },
       "defaultWebUIPrompt": {
-        "label": "Standardabfrage für Web-UI",
-        "placeholder": "Wählen Sie eine Aufforderung"
+        "label": "Standard-Prompt für die Web-UI",
+        "placeholder": "Prompt auswählen"
       },
       "copilotResumeLastChat": {
         "label": "Letzten Chat beim Öffnen des Seitenpanels fortsetzen (Copilot)"
@@ -42,22 +45,28 @@
         "label": "Zuletzt verwendetes Modell für vorherige Chats wiederherstellen"
       },
       "sendNotificationAfterIndexing": {
-        "label": "Benachrichtigung nach Abschluss der Wissensbasis-Verarbeitung senden"
+        "label": "Benachrichtigung senden, wenn die Wissensdatenbank verarbeitet ist"
       },
       "generateTitle": {
         "label": "Titel mit KI generieren"
       },
       "ollamaStatus": {
-        "label": "Ollama-Verbindungsstatus-Überprüfung aktivieren oder deaktivieren"
+        "label": "Prüfung des Ollama-Verbindungsstatus aktivieren oder deaktivieren"
       },
       "wideMode": {
         "label": "Breitbildmodus aktivieren"
       },
       "openReasoning": {
-        "label": "Offene Argumentation standardmäßig eingeklappt"
+        "label": "Denkprozess standardmäßig aufklappen"
       },
       "userChatBubble": {
-        "label": "Chat-Blase für Benutzernachrichten verwenden"
+        "label": "Sprechblase für eigene Nachrichten verwenden"
+      },
+      "hideChatScrollbar": {
+        "label": "Bildlaufleiste im Chat ausblenden"
+      },
+      "enableQuoteReply": {
+        "label": "Auf markierten Text in KI-Nachrichten antworten"
       },
       "defaultThinkingMode": {
         "label": "Denkmodus-Status in Formularen anzeigen"
@@ -66,7 +75,7 @@
         "label": "Antwort automatisch in die Zwischenablage kopieren"
       },
       "useMarkdownForUserMessage": {
-        "label": "Markdown-Formatierung für Benutzernachrichten aktivieren"
+        "label": "Markdown-Formatierung für eigene Nachrichten aktivieren"
       },
       "copyAsFormattedText": {
         "label": "Als formatierten Text kopieren"
@@ -75,7 +84,7 @@
         "label": "Tab-Erwähnungen aktivieren (@tab)"
       },
       "pasteLargeTextAsFile": {
-        "label": "Großen Text als Datei einfügen"
+        "label": "Langen Text als Datei einfügen"
       },
       "ocrLanguage": {
         "label": "Standard-OCR-Sprache",
@@ -91,13 +100,13 @@
         "label": "Reasoning-Tag aus kopiertem Text entfernen"
       },
       "youtubeAutoSummarize": {
-        "label": "Schaltfläche 'Zusammenfassen' bei YouTube-Videos anzeigen."
+        "label": "Schaltfläche „Zusammenfassen“ bei YouTube-Videos anzeigen."
       },
       "hideReasoningWidget": {
         "label": "Reasoning-Widget aus KI-Nachrichten ausblenden"
       },
       "persistChatInput": {
-        "label": "Chat-Eingabe beibehalten (Ungesendete Nachrichten speichern)"
+        "label": "Chat-Eingabe beibehalten (nicht gesendete Nachrichten speichern)"
       },
       "enableMessageQueue": {
         "label": "Nachrichtenwarteschlange während des Streamings aktivieren"
@@ -109,7 +118,10 @@
         "label": "Textumbruch in Markdown-Tabellen aktivieren"
       },
       "showMoreForLargeMessage": {
-        "label": "'Mehr anzeigen' für große Benutzernachrichten anzeigen"
+        "label": "„Mehr anzeigen“ bei langen eigenen Nachrichten einblenden"
+      },
+      "showMessageTimestamp": {
+        "label": "Zeitstempel der Nachrichten anzeigen"
       },
       "sidebarPosition": {
         "label": "Position der Seitenleiste",
@@ -125,16 +137,22 @@
         "label": "Agenten-Websuche verwenden (Modell entscheidet, wann gesucht und abgerufen wird)"
       },
       "mcpHumanInLoop": {
-        "label": "Genehmigung erforderlich, bevor MCP-Tools ausgeführt werden"
+        "label": "Genehmigung vor dem Ausführen von MCP-Tools verlangen"
+      },
+      "webFetchPrivateApproval": {
+        "label": "Nachfragen, bevor beim Web-Abruf private Netzwerkadressen geöffnet werden"
       },
       "showProviderNameInModelList": {
         "label": "Anbietername in der Modellliste anzeigen"
+      },
+      "enableMemory": {
+        "label": "Erinnerungen aktivieren (experimentell)"
       }
     },
     "sidepanelRag": {
       "heading": "Abruf-Einstellungen",
       "ragEnabled": {
-        "label": "Einbettung und Abruf aktivieren"
+        "label": "Embedding und Abruf aktivieren"
       },
       "maxWebsiteContext": {
         "label": "Maximale Inhaltsgröße für Vollkontext-Modus",
@@ -160,14 +178,18 @@
       "searxng": {
         "url": {
           "label": "SearXNG-URL"
+        },
+        "apiKey": {
+          "label": "SearXNG-API-Schlüssel (optional)",
+          "placeholder": "Geben Sie Ihren SearXNG-API-Schlüssel ein"
         }
       },
       "braveApi": {
-        "label": "Brave API-Schlüssel",
-        "placeholder": "Geben Sie Ihren Brave API-Schlüssel ein"
+        "label": "Brave-API-Schlüssel",
+        "placeholder": "Geben Sie Ihren Brave-API-Schlüssel ein"
       },
       "searchOnByDefault": {
-        "label": "Internetsuche standardmäßig aktiviert"
+        "label": "Internetsuche standardmäßig aktivieren"
       },
       "tavilyApi": {
         "label": "Tavily-API-Schlüssel ",
@@ -193,6 +215,26 @@
         "label": "Blockierte Domains",
         "description": "Ergebnisse von diesen Domains ausschließen",
         "placeholder": "z. B. spam.com"
+      },
+      "ollamaSearchApiKey": {
+        "label": "Ollama-Search-API-Schlüssel",
+        "placeholder": "Ollama-Search-API-Schlüssel"
+      },
+      "kagiApi": {
+        "label": "Kagi-API-Schlüssel",
+        "placeholder": "Kagi-API-Schlüssel"
+      },
+      "perplexityApi": {
+        "label": "Perplexity-API-Schlüssel",
+        "placeholder": "Perplexity-API-Schlüssel"
+      },
+      "serplyApi": {
+        "label": "Serply-API-Schlüssel",
+        "placeholder": "Serply-API-Schlüssel"
+      },
+      "sofyaApi": {
+        "label": "Sofya-API-Schlüssel",
+        "placeholder": "Sofya-API-Schlüssel"
       }
     },
     "system": {
@@ -203,7 +245,7 @@
       "deleteChatHistory": {
         "label": "System zurücksetzen",
         "button": "Alles zurücksetzen",
-        "confirm": "Sind Sie sicher, dass Sie einen Systemreset durchführen möchten? Dies löscht alle Daten und kann nicht rückgängig gemacht werden."
+        "confirm": "Sind Sie sicher, dass Sie das System zurücksetzen möchten? Dadurch werden alle Daten gelöscht. Dies kann nicht rückgängig gemacht werden."
       },
       "export": {
         "label": "Alle Daten exportieren (Chatverlauf, Wissensdatenbank, Prompts und Einstellungen)",
@@ -230,6 +272,14 @@
       },
       "chatBackgroundImage": {
         "label": "Chat-Hintergrundbild"
+      },
+      "firefoxPrivateModeSync": {
+        "label": "Benutzerdefinierte Modelle und Prompts für private Firefox-Fenster synchronisieren",
+        "button": "Daten synchronisieren"
+      },
+      "dynamicImport": {
+        "label": "Aus einem anderen Dienst importieren",
+        "button": "Importieren"
       }
     },
     "tts": {
@@ -258,14 +308,15 @@
         "label": "Emojis aus Text-zu-Sprache entfernen"
       },
       "responseSplitting": {
-        "label": "Antwortaufteilung"
+        "label": "Antwortaufteilung",
+        "placeholder": "Aufteilung auswählen"
       }
     },
     "stt": {
       "heading": "Sprache-zu-Text-Einstellungen",
       "autoStopTimeout": {
-        "label": "Automatische Stopp-Zeitüberschreitung (ms)",
-        "placeholder": "Geben Sie die automatische Stopp-Zeitüberschreitung in Millisekunden ein"
+        "label": "Zeit bis zum automatischen Stopp (ms)",
+        "placeholder": "Zeit bis zum automatischen Stopp in Millisekunden eingeben"
       },
       "autoSubmitVoiceMessage": {
         "label": "Sprachnachricht automatisch senden"
@@ -306,7 +357,7 @@
     },
     "notification": {
       "pullModel": "Modell wird heruntergeladen",
-      "pullModelDescription": "Das Modell {{modelName}} wird heruntergeladen. Weitere Details finden Sie im Erweiterungssymbol.",
+      "pullModelDescription": "Das Modell {{modelName}} wird heruntergeladen. Weitere Details finden Sie über das Erweiterungssymbol.",
       "success": "Erfolgreich",
       "error": "Fehler",
       "successDescription": "Das Modell wurde erfolgreich heruntergeladen",
@@ -314,7 +365,8 @@
       "someError": "Etwas ist schiefgelaufen. Bitte versuchen Sie es später erneut",
       "cancellingDownload": "Download wird abgebrochen",
       "cancellingDownloadDescription": "Modell-Download wird abgebrochen..."
-    }
+    },
+    "getMoreModels": "Weitere Modelle von Ollama holen"
   },
   "managePrompts": {
     "title": "Prompts verwalten",
@@ -359,7 +411,7 @@
         "missingTextPlaceholder": "Die Variable {text} fehlt im Prompt. Bitte fügen Sie sie hinzu."
       },
       "isSystem": {
-        "label": "Ist System-Prompt"
+        "label": "Als System-Prompt verwenden"
       },
       "btnSave": {
         "saving": "Prompt wird hinzugefügt...",
@@ -383,12 +435,12 @@
   },
   "manageShare": {
     "title": "Freigabe verwalten",
-    "heading": "Seiten-Freigabe-URL konfigurieren",
+    "heading": "Seitenfreigabe-URL konfigurieren",
     "form": {
       "url": {
-        "label": "Seiten-Freigabe-URL",
-        "placeholder": "Seiten-Freigabe-URL eingeben",
-        "required": "Bitte geben Sie Ihre Seiten-Freigabe-URL ein!",
+        "label": "Seitenfreigabe-URL",
+        "placeholder": "Seitenfreigabe-URL eingeben",
+        "required": "Bitte geben Sie Ihre Seitenfreigabe-URL ein!",
         "help": "Aus Datenschutzgründen können Sie die Seitenfreigabe selbst hosten und die URL hier angeben. <anchor>Mehr erfahren</anchor>."
       }
     },
@@ -409,7 +461,7 @@
       "description": "Seitenfreigabe-Funktion aktivieren oder deaktivieren"
     },
     "notification": {
-      "pageShareSuccess": "Seiten-Freigabe-URL erfolgreich aktualisiert",
+      "pageShareSuccess": "Seitenfreigabe-URL erfolgreich aktualisiert",
       "someError": "Etwas ist schiefgelaufen. Bitte versuchen Sie es später erneut",
       "webShareDeleteSuccess": "Web-Freigabe erfolgreich gelöscht"
     }
@@ -424,7 +476,7 @@
       },
       "globalEnable": {
         "label": "Ollama-Integration global aktivieren oder deaktivieren",
-        "warning": "Wenn Sie die Ollama-Integration global deaktivieren, wird Page Assist keine Modelle von Ollama abrufen. Sie können Ollama-Instanzen weiterhin über den Bereich <anchor>OpenAI-kompatible API</anchor> hinzufügen, was einwandfrei funktioniert."
+        "warning": "Wenn Sie die Ollama-Integration global deaktivieren, ruft Page Assist keine Modelle von Ollama ab. Sie können Ollama-Instanzen weiterhin über den Bereich <anchor>OpenAI-kompatible API</anchor> hinzufügen. Das funktioniert problemlos."
       },
       "advanced": {
         "label": "Erweiterte Ollama-URL-Konfiguration",
@@ -443,34 +495,34 @@
           "add": "Header hinzufügen",
           "key": {
             "label": "Header-Schlüssel",
-            "placeholder": "Autorisierung"
+            "placeholder": "Authorization"
           },
           "value": {
             "label": "Header-Wert",
             "placeholder": "Bearer-Token"
           }
         },
-        "help": "Wenn Sie Verbindungsprobleme mit Ollama auf Page Assist haben, können Sie eine benutzerdefinierte Ursprungs-URL konfigurieren. Um mehr über die Konfiguration zu erfahren, <anchor>klicken Sie hier</anchor>."
+        "help": "Wenn Page Assist keine Verbindung zu Ollama herstellen kann, können Sie eine benutzerdefinierte Ursprungs-URL konfigurieren. Weitere Informationen zur Konfiguration <anchor>finden Sie hier</anchor>."
       }
     }
   },
   "manageSearch": {
-    "title": "Web-Suche verwalten",
-    "heading": "Web-Suche konfigurieren"
+    "title": "Websuche verwalten",
+    "heading": "Websuche konfigurieren"
   },
   "about": {
     "title": "Über",
     "heading": "Über",
-    "chromeVersion": "Page Assist Version",
-    "ollamaVersion": "Ollama Version",
-    "support": "Sie können das Page Assist-Projekt durch Spenden oder Sponsoring über die folgenden Plattformen unterstützen:",
-    "koFi": "Unterstützen Sie uns auf Ko-fi",
-    "githubSponsor": "Sponsern Sie uns auf GitHub",
+    "chromeVersion": "Page-Assist-Version",
+    "ollamaVersion": "Ollama-Version",
+    "support": "Sie können das Page-Assist-Projekt durch Spenden oder Sponsoring über die folgenden Plattformen unterstützen:",
+    "koFi": "Auf Ko-fi unterstützen",
+    "githubSponsor": "Auf GitHub sponsern",
     "githubRepo": "GitHub-Repository"
   },
   "manageKnowledge": {
     "title": "Wissen verwalten",
-    "heading": "Wissensbasis konfigurieren"
+    "heading": "Wissensdatenbank konfigurieren"
   },
   "rag": {
     "title": "Pipeline-Einstellungen",
@@ -480,7 +532,7 @@
         "label": "Embedding-Modell",
         "required": "Bitte wählen Sie ein Modell aus",
         "help": "Es wird dringend empfohlen, Embedding-Modelle wie `nomic-embed-text` zu verwenden.",
-        "placeholder": "Wählen Sie ein Modell aus"
+        "placeholder": "Modell auswählen"
       },
       "chunkSize": {
         "label": "Chunk-Größe",
@@ -493,8 +545,8 @@
         "required": "Bitte geben Sie eine Chunk-Überlappung ein"
       },
       "totalFilePerKB": {
-        "label": "Standard-Datei-Upload-Limit für die Wissensbasis",
-        "placeholder": "Geben Sie das Standard-Datei-Upload-Limit ein (z.B. 10)",
+        "label": "Standard-Datei-Upload-Limit für die Wissensdatenbank",
+        "placeholder": "Geben Sie das Standard-Datei-Upload-Limit ein (z. B. 10)",
         "required": "Bitte geben Sie das Standard-Datei-Upload-Limit ein"
       },
       "noOfRetrievedDocs": {
@@ -503,9 +555,9 @@
         "required": "Bitte geben Sie die Anzahl der abgerufenen Dokumente ein"
       },
       "splittingSeparator": {
-        "label": "Separator",
-        "placeholder": "Separator eingeben (z.B. \\n\\n)",
-        "required": "Bitte geben Sie einen Separator ein"
+        "label": "Trennzeichen",
+        "placeholder": "Trennzeichen eingeben (z. B. \\n\\n)",
+        "required": "Bitte geben Sie ein Trennzeichen ein"
       },
       "splittingStrategy": {
         "label": "Text-Splitter"
@@ -515,21 +567,21 @@
       "label": "RAG-Prompt konfigurieren",
       "option1": "Normal",
       "option2": "Web",
-      "alert": "Die Konfiguration des System-Prompts hier ist veraltet. Bitte verwenden Sie den Abschnitt 'Prompts verwalten', um Prompts hinzuzufügen oder zu bearbeiten. Dieser Abschnitt wird in einer zukünftigen Version entfernt",
+      "alert": "Die Konfiguration des System-Prompts an dieser Stelle ist veraltet. Bitte verwenden Sie den Bereich „Prompts verwalten“, um Prompts hinzuzufügen oder zu bearbeiten. Dieser Bereich wird in einer zukünftigen Version entfernt.",
       "systemPrompt": "System-Prompt",
       "systemPromptPlaceholder": "System-Prompt eingeben",
-      "webSearchPrompt": "Web-Suche-Prompt",
+      "webSearchPrompt": "Websuche-Prompt",
       "webSearchPromptHelp": "Entfernen Sie `{search_results}` nicht aus dem Prompt.",
-      "webSearchPromptError": "Bitte geben Sie einen Web-Suche-Prompt ein",
-      "webSearchPromptPlaceholder": "Web-Suche-Prompt eingeben",
-      "webSearchFollowUpPrompt": "Web-Suche-Folgeprompt",
+      "webSearchPromptError": "Bitte geben Sie einen Websuche-Prompt ein",
+      "webSearchPromptPlaceholder": "Websuche-Prompt eingeben",
+      "webSearchFollowUpPrompt": "Websuche-Folgeprompt",
       "webSearchFollowUpPromptHelp": "Entfernen Sie `{chat_history}` und `{question}` nicht aus dem Prompt.",
-      "webSearchFollowUpPromptError": "Bitte geben Sie Ihren Web-Suche-Folgeprompt ein!",
-      "webSearchFollowUpPromptPlaceholder": "Ihr Web-Suche-Folgeprompt"
+      "webSearchFollowUpPromptError": "Bitte geben Sie Ihren Websuche-Folgeprompt ein!",
+      "webSearchFollowUpPromptPlaceholder": "Ihr Websuche-Folgeprompt"
     }
   },
   "chromeAiSettings": {
-    "title": "Chrome AI-Einstellungen"
+    "title": "Chrome-AI-Einstellungen"
   },
   "mcpSettings": {
     "title": "MCP-Server",
@@ -537,10 +589,14 @@
     "subheading": "Fügen Sie HTTP-MCP-Server für den normalen Chat hinzu, einschließlich Bearer-Authentifizierung und benutzerdefinierter Header.",
     "addBtn": "MCP-Server hinzufügen",
     "humanInLoop": {
-      "label": "Genehmigung erforderlich, bevor MCP-Tools ausgeführt werden",
+      "label": "Genehmigung vor dem Ausführen von MCP-Tools verlangen",
       "description": "Empfohlen für MCP-Server mit Schreibberechtigungen oder anderen Nebenwirkungen. Sie können einzelne Tools unten weiterhin zulassen oder deaktivieren.",
       "enabledHint": "Human-in-the-Loop ist aktiviert. MCP-Tools fragen vor der Ausführung nach Genehmigung.",
       "disabledHint": "MCP-Tools werden standardmäßig ohne Genehmigung ausgeführt. Aktivieren Sie diese Option, wenn ein MCP-Server Dateien schreiben, Daten ändern, Nachrichten senden oder andere Änderungen vornehmen kann."
+    },
+    "maxToolRounds": {
+      "label": "Maximale Anzahl an Tool-Aufrufrunden pro Nachricht",
+      "description": "Verhindert, dass ein Modell Tools in einer Endlosschleife aufruft. Ist das Limit erreicht, soll das Modell mit den vorhandenen Informationen antworten. Erhöhen Sie den Wert für lange, mehrstufige Aufgaben."
     },
     "table": {
       "name": "Name",
@@ -562,6 +618,7 @@
     },
     "status": {
       "ready": "{{count}} Tools verfügbar",
+      "ready_one": "{{count}} Tool verfügbar",
       "failed": "Validierung fehlgeschlagen",
       "notValidated": "Nicht validiert",
       "lastChecked": "Zuletzt geprüft: {{value}}"
@@ -615,13 +672,14 @@
       },
       "validation": {
         "title": "Tools validieren",
-        "help": "Verbinden Sie sich mit dem MCP-Server, rufen Sie verfügbare Tools ab und speichern Sie sie vor dem Speichern zwischen. Die Validierung erwartet einen Streamable-HTTP-MCP-Endpunkt.",
+        "help": "Stellt eine Verbindung zum MCP-Server her, ruft die verfügbaren Tools ab und speichert sie zwischen, bevor der Server gespeichert wird. Für die Validierung ist ein Streamable-HTTP-MCP-Endpunkt erforderlich.",
         "button": "Validieren und Tools laden",
         "availableTools": "Verfügbare Tools",
         "idle": "Validieren Sie diesen Server, um die Verbindung zu bestätigen und seine verfügbaren Tools zu laden.",
-        "stale": "Verbindungsdetails geändert. Validieren Sie erneut, um die zwischengespeicherten Tools zu aktualisieren.",
+        "stale": "Die Verbindungsdetails wurden geändert. Validieren Sie erneut, um die zwischengespeicherten Tools zu aktualisieren.",
         "failed": "Dieser MCP-Server konnte nicht validiert werden.",
         "success": "Erfolgreich validiert. {{count}} Tools sind verfügbar.",
+        "success_one": "Erfolgreich validiert. {{count}} Tool ist verfügbar.",
         "syncedAt": "Zuletzt synchronisiert: {{value}}",
         "saveHint": "Beim Speichern wird die aktuelle Konfiguration validiert, wenn die zwischengespeicherte Tool-Liste veraltet ist oder fehlt."
       },
@@ -633,16 +691,66 @@
       "updated": "MCP-Server aktualisiert",
       "deleted": "MCP-Server gelöscht",
       "validated": "{{count}} MCP-Tools geladen",
+      "validated_one": "{{count}} MCP-Tool geladen",
       "toolsRefreshed": "Tools für {{name}} aktualisiert",
       "validationFailedTitle": "MCP-Validierung fehlgeschlagen",
       "storageBlockedTitle": "Page Assist kann keine Daten speichern",
       "storageBlockedDescription": "Der private Modus von Firefox unterstützt das Speichern von Daten in IndexedDB nicht. Bitte verwalten Sie MCP-Server in einem normalen Fenster."
+    },
+    "toolModes": {
+      "allow": "Ohne Genehmigung erlauben",
+      "humanInLoop": "Genehmigung verlangen",
+      "humanInLoopDisabled": "Wird gespeichert, gilt aber nur, wenn die Genehmigung global aktiviert ist",
+      "disabled": "Tool deaktivieren"
     }
   },
   "memory": {
     "enableMemoryTool": {
-      "label": "Speicher-Tool aktivieren"
+      "label": "Erinnerungs-Tool aktivieren"
+    },
+    "title": "Erinnerungen",
+    "description": "Mit Erinnerungen können Sie die Antworten von LLMs persönlicher gestalten, damit sie hilfreicher sind und besser zu Ihnen passen.",
+    "empty": "Noch keine Erinnerungen vorhanden. Fügen Sie Ihre erste Erinnerung hinzu.",
+    "clearAll": {
+      "button": "Alle löschen",
+      "confirm": "Alle Erinnerungen löschen?",
+      "ok": "Ja",
+      "cancel": "Nein"
+    },
+    "table": {
+      "content": "Inhalt",
+      "created": "Erstellt am",
+      "actions": "Aktionen"
+    },
+    "delete": {
+      "confirm": "Diese Erinnerung löschen?",
+      "ok": "Ja",
+      "cancel": "Nein"
+    },
+    "add": {
+      "button": "Erinnerung hinzufügen",
+      "title": "Neue Erinnerung hinzufügen",
+      "ok": "Hinzufügen",
+      "cancel": "Abbrechen",
+      "label": "Inhalt der Erinnerung",
+      "required": "Bitte geben Sie einen Inhalt ein",
+      "minLength": "Die Erinnerung muss mindestens 3 Zeichen lang sein",
+      "placeholder": "z. B. Ich bevorzuge Codebeispiele in TypeScript"
+    },
+    "edit": {
+      "title": "Erinnerung bearbeiten",
+      "ok": "Speichern",
+      "cancel": "Abbrechen",
+      "label": "Inhalt der Erinnerung",
+      "required": "Bitte geben Sie einen Inhalt ein",
+      "minLength": "Die Erinnerung muss mindestens 3 Zeichen lang sein"
     }
   },
-  "mermaid": "Mermaid"
+  "mermaid": "Mermaid",
+  "pageAction": {
+    "title": "Page Action"
+  },
+  "webMcp": {
+    "title": "WebMCP"
+  }
 }

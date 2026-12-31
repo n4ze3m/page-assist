@@ -1,15 +1,15 @@
 {
     "extName": {
-        "message": "Page Assist - Eine Web-Benutzeroberfläche für lokale KI-Modelle"
+        "message": "Page Assist - Eine Web-UI für lokale KI-Modelle"
     },
     "extDescription": {
-        "message": "Nutzen Sie Ihre lokal laufenden KI-Modelle, um Sie beim Surfen im Web zu unterstützen."
+        "message": "Nutzen Sie Ihre lokal laufenden KI-Modelle als Unterstützung beim Surfen im Web."
     },
     "openSidePanelToChat": {
-        "message": "Seitenleiste zum Chatten öffnen"
+        "message": "Seitenpanel zum Chatten öffnen"
     },
     "openOptionToChat": {
-        "message": "Web-Benutzeroberfläche zum Chatten öffnen"
+        "message": "Web-UI zum Chatten öffnen"
     },
     "contextSummarize": {
         "message": "Zusammenfassen"
