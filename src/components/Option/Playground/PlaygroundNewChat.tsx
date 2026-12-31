@@ -1,5 +1,6 @@
 import { PencilIcon } from "lucide-react"
 import { useMessage } from "../../../hooks/useMessage"
+import { resetChatSession } from "../../../hooks/utils/chatRun"
 import { useTranslation } from 'react-i18next';
 
 export const PlaygroundNewChat = () => {
@@ -7,6 +8,7 @@ export const PlaygroundNewChat = () => {
   const { t } = useTranslation('optionChat')
 
   const handleClick = () => {
+    resetChatSession()
     setHistoryId(null)
     setMessages([])
     setHistory([])

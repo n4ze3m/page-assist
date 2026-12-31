@@ -165,6 +165,7 @@ export const useMessage = () => {
   const startChatRun = () => {
     const run = createChatRun({
       getHistoryId: () => useStoreMessage.getState().historyId,
+      temporaryChat,
       setMessages,
       setHistory,
       setHistoryId,
@@ -179,13 +180,15 @@ export const useMessage = () => {
       setHistoryId: setRunHistoryId,
       saveMessageOnSuccess: createSaveMessageOnSuccess(
         temporaryChat,
-        setRunHistoryId
+        setRunHistoryId,
+        run.conversationId
       ),
       saveMessageOnError: createSaveMessageOnError(
         temporaryChat,
         history,
         run.setHistory,
-        setRunHistoryId
+        setRunHistoryId,
+        run.conversationId
       )
     }
   }
@@ -228,6 +231,7 @@ export const useMessage = () => {
       setStreaming,
       setAbortController,
       historyId,
+      conversationId,
       saveMessageOnSuccess,
       saveMessageOnError
     } = run
@@ -237,7 +241,8 @@ export const useMessage = () => {
 
     const ollama = await pageAssistModel({
       model: selectedModel!,
-      baseUrl: cleanUrl(url)
+      baseUrl: cleanUrl(url),
+      conversationId
     })
 
     let newMessage: Message[] = []
@@ -358,7 +363,8 @@ export const useMessage = () => {
           .replaceAll("{question}", message)
         const questionOllama = await pageAssistModel({
           model: selectedModel!,
-          baseUrl: cleanUrl(url)
+          baseUrl: cleanUrl(url),
+          conversationId
         })
         const response = await questionOllama.invoke(promptForQuestion)
         query = response.content.toString()
@@ -600,6 +606,7 @@ export const useMessage = () => {
       setStreaming,
       setAbortController,
       historyId,
+      conversationId,
       saveMessageOnSuccess,
       saveMessageOnError
     } = run
@@ -608,7 +615,8 @@ export const useMessage = () => {
 
     const ollama = await pageAssistModel({
       model: selectedModel!,
-      baseUrl: cleanUrl(url)
+      baseUrl: cleanUrl(url),
+      conversationId
     })
 
     let newMessage: Message[] = []
@@ -863,6 +871,7 @@ export const useMessage = () => {
       setStreaming,
       setAbortController,
       historyId,
+      conversationId,
       saveMessageOnSuccess,
       saveMessageOnError
     } = run
@@ -885,7 +894,8 @@ export const useMessage = () => {
 
     const ollama = await pageAssistModel({
       model: selectedModel!,
-      baseUrl: cleanUrl(url)
+      baseUrl: cleanUrl(url),
+      conversationId
     })
 
     let newMessage: Message[] = []
@@ -1149,6 +1159,7 @@ export const useMessage = () => {
       setStreaming,
       setAbortController,
       historyId,
+      conversationId,
       saveMessageOnSuccess,
       saveMessageOnError
     } = run
@@ -1170,7 +1181,8 @@ export const useMessage = () => {
 
     const ollama = await pageAssistModel({
       model: selectedModel!,
-      baseUrl: cleanUrl(url)
+      baseUrl: cleanUrl(url),
+      conversationId
     })
 
     let newMessage: Message[] = []
@@ -1237,7 +1249,8 @@ export const useMessage = () => {
         .replaceAll("{question}", message)
       const questionModel = await pageAssistModel({
         model: selectedModel!,
-        baseUrl: cleanUrl(url)
+        baseUrl: cleanUrl(url),
+        conversationId
       })
 
       let questionMessage = await humanMessageFormatter({
@@ -1487,6 +1500,7 @@ export const useMessage = () => {
       setStreaming,
       setAbortController,
       historyId,
+      conversationId,
       saveMessageOnSuccess,
       saveMessageOnError
     } = run
@@ -1509,7 +1523,8 @@ export const useMessage = () => {
 
     const ollama = await pageAssistModel({
       model: selectedModel!,
-      baseUrl: cleanUrl(url)
+      baseUrl: cleanUrl(url),
+      conversationId
     })
 
     let newMessage: Message[] = []
@@ -1768,6 +1783,7 @@ export const useMessage = () => {
       setStreaming,
       setAbortController,
       historyId,
+      conversationId,
       saveMessageOnSuccess,
       saveMessageOnError
     } = run
@@ -1843,6 +1859,7 @@ export const useMessage = () => {
                 setStreaming,
                 setAbortController,
                 historyId,
+                conversationId,
                 setHistoryId
               }
             )
@@ -1879,6 +1896,7 @@ export const useMessage = () => {
                 setStreaming,
                 setAbortController,
                 historyId,
+                conversationId,
                 setHistoryId,
                 images,
                 setActionInfo,
@@ -1909,6 +1927,7 @@ export const useMessage = () => {
                 setStreaming,
                 setAbortController,
                 historyId,
+                conversationId,
                 setHistoryId,
                 images,
                 setActionInfo,
@@ -1949,6 +1968,7 @@ export const useMessage = () => {
                 setStreaming,
                 setAbortController,
                 historyId,
+                conversationId,
                 setHistoryId,
                 images,
                 setActionInfo,

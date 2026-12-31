@@ -8,6 +8,7 @@ import { pageAssistModel } from "@/models"
 import { ChatDocuments } from "@/models/ChatTypes"
 import { getOllamaURL, systemPromptForNonRagOption } from "@/services/ollama"
 import { generateTitleInBackground } from "@/services/title"
+import { resolveHistorySaveId } from "@/utils/chat-session"
 import { type ChatHistory, type Message } from "@/store/option"
 import { generateHistory } from "@/utils/generate-history"
 import { humanMessageFormatter } from "@/utils/human-message"
@@ -64,6 +65,7 @@ type RunMcpNormalChatParams = {
   setStreaming: (value: boolean) => void
   setActionInfo: (value: any) => void
   historyId: string | null
+  conversationId?: string | null
   setHistoryId: (id: string) => void
   uploadedFiles?: any[]
   images?: string[]
@@ -350,6 +352,7 @@ export const runMcpNormalChatMode = async (
     setStreaming,
     setActionInfo,
     historyId,
+    conversationId,
     setHistoryId,
     uploadedFiles,
     images: inputImages,
@@ -362,6 +365,7 @@ export const runMcpNormalChatMode = async (
     normalizeMcpToolCallArgs
   }: RunMcpNormalChatParams
 ) => {
+  const activeConversationId = resolveHistorySaveId(conversationId, historyId)
   const baseServers = await getConfiguredMcpServers()
   const configuredServers = [
     ...baseServers,
@@ -379,7 +383,8 @@ export const runMcpNormalChatMode = async (
   const url = await getOllamaURL()
   const ollama = await pageAssistModel({
     model: selectedModel,
-    baseUrl: cleanUrl(url)
+    baseUrl: cleanUrl(url),
+    conversationId: activeConversationId
   })
 
   if (
@@ -613,7 +618,9 @@ export const runMcpNormalChatMode = async (
         const createdHistory = await saveHistory(
           provisionalTitle,
           false,
-          messageSource
+          messageSource,
+          undefined,
+          activeConversationId
         )
         activeHistoryId = createdHistory.id
         provisionalHistoryTitle = createdHistory.title

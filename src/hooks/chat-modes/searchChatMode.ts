@@ -17,6 +17,7 @@ import {
 } from "@/libs/reasoning"
 import { getModelNicknameByID } from "@/db/dexie/nickname"
 import { systemPromptFormatter } from "@/utils/system-message"
+import { resolveHistorySaveId } from "@/utils/chat-session"
 
 export const searchChatMode = async (
   message: string,
@@ -37,6 +38,7 @@ export const searchChatMode = async (
     setStreaming,
     setAbortController,
     historyId,
+    conversationId,
     setHistoryId,
     images
   }: {
@@ -51,11 +53,13 @@ export const searchChatMode = async (
     setStreaming: (value: boolean) => void
     setAbortController: (controller: AbortController | null) => void
     historyId: string | null
+    conversationId?: string | null
     setHistoryId: (id: string) => void
     images?: string[]
   }
 ) => {
   console.log("Using searchChatMode")
+  const activeConversationId = resolveHistorySaveId(conversationId, historyId)
   const url = await getOllamaURL()
 
   // Process images array for base64 formatting
@@ -73,7 +77,8 @@ export const searchChatMode = async (
 
   const ollama = await pageAssistModel({
     model: selectedModel!,
-    baseUrl: cleanUrl(url)
+    baseUrl: cleanUrl(url),
+    conversationId: activeConversationId
   })
 
   let newMessage: Message[] = []
@@ -143,7 +148,8 @@ export const searchChatMode = async (
       .replaceAll("{question}", message)
     const questionModel = await pageAssistModel({
       model: selectedModel!,
-      baseUrl: cleanUrl(url)
+      baseUrl: cleanUrl(url),
+      conversationId: activeConversationId
     })
 
     // Build content array with text and images for question message

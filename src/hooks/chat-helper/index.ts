@@ -9,6 +9,7 @@ import {
 } from "@/db/dexie/helpers"
 import { ChatDocuments } from "@/models/ChatTypes"
 import { generateTitleInBackground } from "@/services/title"
+import { resolveHistorySaveId } from "@/utils/chat-session"
 import { ChatHistory } from "@/store/option"
 import { updatePageTitle } from "@/utils/update-page-title"
 
@@ -20,7 +21,8 @@ export const saveMessageOnError = async ({
   images,
   userMessage,
   botMessage,
-  historyId,
+  historyId: rawHistoryId,
+  conversationId,
   selectedModel,
   setHistoryId,
   isRegenerating,
@@ -39,6 +41,7 @@ export const saveMessageOnError = async ({
   images?: string[]
   botMessage: string
   historyId: string | null
+  conversationId?: string | null
   selectedModel: string
   setHistoryId: (historyId: string) => void
   isRegenerating: boolean
@@ -51,6 +54,8 @@ export const saveMessageOnError = async ({
 }) => {
   // Use images array if available, otherwise wrap single image
   const imagesToSave = images && images.length > 0 ? images : (image ? [image] : [])
+  const historyId = rawHistoryId === "temp" ? null : rawHistoryId
+  const effectiveConversationId = resolveHistorySaveId(conversationId, historyId)
 
   const isAbort =
     e?.name === "AbortError" ||
@@ -131,7 +136,13 @@ export const saveMessageOnError = async ({
 
     return isAbort ? historyId : null
   } else {
-    const newHistoryId = await saveHistory(userMessage, false, message_source)
+    const newHistoryId = await saveHistory(
+      userMessage,
+      false,
+      message_source,
+      undefined,
+      effectiveConversationId
+    )
     updatePageTitle(newHistoryId.title)
     if (!isRegenerating) {
       await saveMessage({
@@ -193,7 +204,8 @@ export const saveMessageOnError = async ({
 }
 
 export const saveMessageOnSuccess = async ({
-  historyId,
+  historyId: rawHistoryId,
+  conversationId,
   setHistoryId,
   isRegenerate,
   selectedModel,
@@ -212,6 +224,7 @@ export const saveMessageOnSuccess = async ({
   documents = []
 }: {
   historyId: string | null
+  conversationId?: string | null
   setHistoryId: (historyId: string) => void
   isRegenerate: boolean
   selectedModel: string | null
@@ -231,6 +244,8 @@ export const saveMessageOnSuccess = async ({
 }) => {
   // Use images array if available, otherwise wrap single image
   const imagesToSave = images && images.length > 0 ? images : (image ? [image] : [])
+  const historyId = rawHistoryId === "temp" ? null : rawHistoryId
+  const effectiveConversationId = resolveHistorySaveId(conversationId, historyId)
   if (historyId) {
     if (!isRegenerate && !isContinue) {
       await saveMessage({
@@ -291,7 +306,13 @@ export const saveMessageOnSuccess = async ({
 
     return historyId
   } else {
-    const newHistoryId = await saveHistory(message, false, message_source)
+    const newHistoryId = await saveHistory(
+      message,
+      false,
+      message_source,
+      undefined,
+      effectiveConversationId
+    )
     updatePageTitle(newHistoryId.title)
 
     await saveMessage(

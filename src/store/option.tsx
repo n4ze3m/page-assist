@@ -108,6 +108,8 @@ type State = {
 
   temporaryChat: boolean
   setTemporaryChat: (temporaryChat: boolean) => void
+  temporaryChatSaving: boolean
+  setTemporaryChatSaving: (saving: boolean) => void
 
   useOCR: boolean
   setUseOCR: (useOCR: boolean) => void
@@ -174,6 +176,9 @@ export const useStoreMessageOption = create<State>((set) => ({
 
   temporaryChat: isFireFoxPrivateMode,
   setTemporaryChat: (temporaryChat) => set({ temporaryChat }),
+  temporaryChatSaving: false,
+  setTemporaryChatSaving: (temporaryChatSaving) =>
+    set({ temporaryChatSaving }),
 
   useOCR: false,
   setUseOCR: (useOCR) => set({ useOCR }),

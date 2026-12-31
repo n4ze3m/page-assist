@@ -44,16 +44,17 @@ export const generateID = () => {
 }
 
 // Chat History Functions
-export const saveHistory = async (
+export const saveHistoryWithResult = async (
   title: string,
   is_rag?: boolean,
   message_source?: "copilot" | "web-ui" | "branch",
-  doc_id?: string
-) => {
-  const id = generateID()
+  doc_id?: string,
+  id?: string
+): Promise<{ history: HistoryInfo; created: boolean }> => {
+  const historyId = id && id !== "temp" ? id : generateID()
   const createdAt = Date.now()
   const history: HistoryInfo = {
-    id,
+    id: historyId,
     title: title?.trim()?.length > 0 ? title : "Untitled Chat",
     createdAt,
     is_rag: is_rag || false,
@@ -61,7 +62,32 @@ export const saveHistory = async (
     doc_id
   }
   const db = new PageAssistDatabase()
-  await db.addChatHistory(history)
+  try {
+    await db.addChatHistory(history)
+    return { history, created: true }
+  } catch (error: any) {
+    if (error?.name === "ConstraintError") {
+      const existing = await db.getHistoryInfo(historyId)
+      if (existing) return { history: existing, created: false }
+    }
+    throw error
+  }
+}
+
+export const saveHistory = async (
+  title: string,
+  is_rag?: boolean,
+  message_source?: "copilot" | "web-ui" | "branch",
+  doc_id?: string,
+  id?: string
+) => {
+  const { history } = await saveHistoryWithResult(
+    title,
+    is_rag,
+    message_source,
+    doc_id,
+    id
+  )
   return history
 }
 export const updateChatHistoryCreatedAt = async (history_id: string) => {

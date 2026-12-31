@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { useStorage } from "@plasmohq/storage/hook"
 import {
   BrainCog,
@@ -27,7 +28,7 @@ import { useUiDirection } from "~/hooks/useUiDirection"
 type Props = {
   setSidebarOpen: (open: boolean) => void
   setOpenModelSettings: (open: boolean) => void
-  saveTemporaryChat?: () => Promise<string>
+  saveTemporaryChat?: () => Promise<string | undefined>
 }
 
 export const Header: React.FC<Props> = ({
@@ -39,6 +40,7 @@ export const Header: React.FC<Props> = ({
   const { isRTL } = useUiDirection()
 
   const [shareModeEnabled] = useStorage("shareMode", false)
+  const [savingTemporaryChat, setSavingTemporaryChat] = useState(false)
   const [hideCurrentChatModelSettings] = useStorage(
     "hideCurrentChatModelSettings",
     false
@@ -53,7 +55,8 @@ export const Header: React.FC<Props> = ({
     messages,
     streaming,
     historyId,
-    temporaryChat
+    temporaryChat,
+    temporaryChatSaving
   } = useMessageOption()
   const {
     data: models,
@@ -220,8 +223,17 @@ export const Header: React.FC<Props> = ({
             {temporaryChat && messages.length > 0 && !streaming && (
               <Tooltip title={t("common:saveChat")}>
                 <button
-                  onClick={saveTemporaryChat}
-                  className="!text-gray-500 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                  disabled={savingTemporaryChat || temporaryChatSaving}
+                  onClick={async () => {
+                    if (savingTemporaryChat || temporaryChatSaving) return
+                    setSavingTemporaryChat(true)
+                    try {
+                      await saveTemporaryChat?.()
+                    } finally {
+                      setSavingTemporaryChat(false)
+                    }
+                  }}
+                  className="!text-gray-500 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                   <SaveIcon className="w-6 h-6" />
                 </button>
               </Tooltip>

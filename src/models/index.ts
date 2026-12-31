@@ -6,7 +6,8 @@ import { urlRewriteRuntime } from "@/libs/runtime"
 import { ChatGoogleAI } from "./ChatGoogleAI"
 import { CustomChatOpenAI } from "./CustomChatOpenAI"
 import { ChatAnthropic } from "./CustomChatAnthropic"
-import { getCustomHeaders } from "@/utils/clean-headers"
+import { buildOpenCodeAwareHeaders } from "@/utils/opencode"
+import { mergeHeaders } from "@/utils/clean-headers"
 import { getGoogleCloudAccessToken } from "@/libs/vertex-auth"
 import {
   getAllDefaultModelSettings,
@@ -30,10 +31,12 @@ const parseCustomBody = (raw?: string): Record<string, any> => {
 
 export const pageAssistModel = async ({
   model,
-  baseUrl
+  baseUrl,
+  conversationId
 }: {
   model: string
   baseUrl: string
+  conversationId?: string | null
 }) => {
   const currentChatModelSettings = useStoreChatModelSettings.getState()
   const userDefaultModelSettings = await getAllDefaultModelSettings()
@@ -107,6 +110,13 @@ export const pageAssistModel = async ({
     const modelInfo = await getModelInfo(model)
     const providerInfo = await getOpenAIConfigById(modelInfo.provider_id)
 
+    const customHeaders = buildOpenCodeAwareHeaders({
+      headers: providerInfo?.headers || [],
+      provider: providerInfo?.provider,
+      baseUrl: providerInfo?.baseUrl,
+      conversationId
+    })
+
     if (isOllamaModel(model)) {
       await urlRewriteRuntime(providerInfo.baseUrl || "")
     }
@@ -139,9 +149,7 @@ export const pageAssistModel = async ({
         configuration: {
           apiKey: providerInfo.apiKey || "temp",
           baseURL: providerInfo.baseUrl || "",
-          defaultHeaders: getCustomHeaders({
-            headers: providerInfo?.headers || []
-          })
+          defaultHeaders: customHeaders
         }
       }) as any
     }
@@ -162,9 +170,7 @@ export const pageAssistModel = async ({
         configuration: {
           apiKey: accessToken || "temp",
           baseURL: providerInfo.baseUrl || "",
-          defaultHeaders: getCustomHeaders({
-            headers: providerInfo?.headers || []
-          })
+          defaultHeaders: customHeaders
         },
         reasoning_effort: modelConfig?.reasoningEffort as any
       }) as any
@@ -196,13 +202,13 @@ export const pageAssistModel = async ({
         configuration: {
           apiKey: providerInfo.apiKey || "temp",
           baseURL: providerInfo.baseUrl || "",
-          defaultHeaders: {
-            "HTTP-Referer": "https://pageassist.xyz/",
-            "X-Title": "Page Assist",
-            ...getCustomHeaders({
-              headers: providerInfo?.headers || []
-            })
-          }
+          defaultHeaders: mergeHeaders(
+            {
+              "HTTP-Referer": "https://pageassist.xyz/",
+              "X-Title": "Page Assist"
+            },
+            customHeaders
+          )
         },
         reasoning_effort: modelConfig?.reasoningEffort as any
       }) as any
@@ -236,14 +242,12 @@ export const pageAssistModel = async ({
         baseUrl: providerInfo.baseUrl,
         model: modelInfo.model_id,
         seed,
-        headers: {
-          ...(providerInfo.apiKey && {
-            Authorization: `Bearer ${providerInfo.apiKey}`
-          }),
-          ...getCustomHeaders({
-            headers: providerInfo?.headers || []
-          })
-        },
+        headers: mergeHeaders(
+          providerInfo.apiKey
+            ? { Authorization: `Bearer ${providerInfo.apiKey}` }
+            : {},
+          customHeaders
+        ),
         ...payload
       })
     }
@@ -262,9 +266,7 @@ export const pageAssistModel = async ({
       configuration: {
         apiKey: providerInfo.apiKey || "temp",
         baseURL: providerInfo.baseUrl || "",
-        defaultHeaders: getCustomHeaders({
-          headers: providerInfo?.headers || []
-        })
+        defaultHeaders: customHeaders
       },
       reasoning_effort: modelConfig?.reasoningEffort as any
     }) as any

@@ -23,6 +23,7 @@ import { getNoOfRetrievedDocs } from "@/services/app"
 import { pageAssistEmbeddingModel } from "@/models/embedding"
 import { isChatWithWebsiteEnabled } from "@/services/kb"
 import { getKnowledgeById } from "@/db/dexie/knowledge"
+import { resolveHistorySaveId } from "@/utils/chat-session"
 
 export const ragMode = async (
   message: string,
@@ -44,6 +45,7 @@ export const ragMode = async (
     setStreaming,
     setAbortController,
     historyId,
+    conversationId,
     setHistoryId
   }: {
     selectedModel: string
@@ -58,16 +60,19 @@ export const ragMode = async (
     setStreaming: (value: boolean) => void
     setAbortController: (controller: AbortController | null) => void
     historyId: string | null
+    conversationId?: string | null
     setHistoryId: (id: string) => void
   }
 ) => {
   console.log("Using ragMode")
+  const activeConversationId = resolveHistorySaveId(conversationId, historyId)
   const url = await getOllamaURL()
   const userDefaultModelSettings = await getAllDefaultModelSettings()
 
   const ollama = await pageAssistModel({
     model: selectedModel!,
-    baseUrl: cleanUrl(url)
+    baseUrl: cleanUrl(url),
+    conversationId: activeConversationId
   })
 
   let newMessage: Message[] = []
@@ -163,7 +168,8 @@ export const ragMode = async (
         .replaceAll("{question}", message)
       const questionOllama = await pageAssistModel({
         model: selectedModel!,
-        baseUrl: cleanUrl(url)
+        baseUrl: cleanUrl(url),
+        conversationId: activeConversationId
       })
       const response = await questionOllama.invoke(promptForQuestion)
       query = response.content.toString()

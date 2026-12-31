@@ -19,6 +19,7 @@ type WebMcpChatModeOptions = {
   setStreaming: (value: boolean) => void
   setAbortController: (controller: AbortController | null) => void
   historyId: string | null
+  conversationId?: string | null
   setHistoryId: (id: string) => void
   uploadedFiles?: any[]
   images?: string[]

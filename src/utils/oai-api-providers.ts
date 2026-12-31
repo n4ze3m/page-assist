@@ -49,6 +49,12 @@ export const OAI_API_PROVIDERS: OAIApiProvider[] = [
     apiKeyUrl: "https://platform.openai.com/api-keys"
   },
   {
+    label: "OpenCode Go",
+    value: "opencode-go",
+    baseUrl: "https://opencode.ai/zen/go/v1",
+    apiKeyUrl: "https://opencode.ai/console"
+  },
+  {
     label: "DeepSeek",
     value: "deepseek",
     baseUrl: "https://api.deepseek.com",

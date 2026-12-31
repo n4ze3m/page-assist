@@ -11,6 +11,7 @@ By default, Page Assist supports the following OpenAI Compatible API endpoints:
 - Llamafile
 - Ollama
 - OpenAI
+- OpenCode Go
 - DeepSeek
 - Fireworks
 - Novita AI
@@ -41,6 +42,22 @@ By default, Page Assist supports the following OpenAI Compatible API endpoints:
 - Wally
 - TrueOpen
 - Protoface
+
+### OpenCode Go
+
+[OpenCode Go](https://opencode.ai/docs/console/go/) requires a stable session header on chat inference requests (decision and embedding requests do not need it). Page Assist adds `x-opencode-session` automatically for the OpenCode Go provider (and for custom endpoints on `opencode.ai/zen/go` or `opencode.ai/inference/go/openai`), using one chat id for the whole conversation. The id is allocated before the first model call and becomes the chat's saved id, so the first message, follow-up messages, and title request stay in one session; each temporary chat gets its own id.
+
+1. Open `Settings` → `OpenAI Compatible API` → `Add Provider`.
+2. Select `OpenCode Go`, paste the API key from the [OpenCode Console](https://opencode.ai/console), and save.
+3. Open the provider's model list and add the models you want to use.
+
+If you configure a different provider that needs a per-chat header, use `{{conversation_id}}` in a Custom Header value:
+
+```
+x-opencode-session: {{conversation_id}}
+```
+
+The placeholder is replaced with the active chat id. Requests that run outside a chat — model-list, capability checks, and connection tests — use a fresh random `pa-…` id for the placeholder; the built-in OpenCode Go adapter does not add its automatic header to those metadata requests. It is useful for other session-aware providers that read a per-chat id from a header.
 
 ::: info
 Want your provider added to this list? Please contact us at [add-provider@pageassist.xyz](mailto:add-provider@pageassist.xyz) before opening a pull request, and offer credits so we can try the platform.

@@ -82,7 +82,12 @@ export const setTitleGenerationModel = async (model: string) => {
     await storage.set("titleGenerationModel", model)
 }
 
-export const generateTitle = async (model: string, history: ChatHistory, fallBackTitle: string) => {
+export const generateTitle = async (
+    model: string,
+    history: ChatHistory,
+    fallBackTitle: string,
+    conversationId?: string | null
+) => {
 
     const isEnabled = await isTitleGenEnabled()
 
@@ -99,7 +104,8 @@ export const generateTitle = async (model: string, history: ChatHistory, fallBac
 
         const titleModel = await pageAssistModel({
             baseUrl: cleanUrl(url),
-            model: titleGenModel
+            model: titleGenModel,
+            conversationId
         })
 
         const titlePrompt = await getTitleGenerationPrompt()
@@ -135,7 +141,7 @@ export const generateTitleInBackground = ({
     void (async () => {
         if (!(await isTitleGenEnabled())) return
 
-        const title = (await generateTitle(model, history, provisionalTitle))?.trim()
+        const title = (await generateTitle(model, history, provisionalTitle, historyId))?.trim()
         if (!title || title === provisionalTitle) return
 
         // chat was deleted or renamed by the user while the title was generating
