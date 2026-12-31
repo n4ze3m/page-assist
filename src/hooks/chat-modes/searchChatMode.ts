@@ -6,14 +6,14 @@ import {
 import { type ChatHistory, type Message } from "~/store/option"
 import { generateID } from "@/db/dexie/helpers"
 import { getSystemPromptForWeb, isQueryHaveWebsite } from "~/web/web"
+import { resolveSearchQuery } from "~/web/search-query"
 import { generateHistory } from "@/utils/generate-history"
 import { pageAssistModel } from "@/models"
 import { humanMessageFormatter } from "@/utils/human-message"
 import {
   isReasoningEnded,
   isReasoningStarted,
-  mergeReasoningContent,
-  removeReasoning
+  mergeReasoningContent
 } from "@/libs/reasoning"
 import { getModelNicknameByID } from "@/db/dexie/nickname"
 import { systemPromptFormatter } from "@/utils/system-message"
@@ -173,8 +173,7 @@ export const searchChatMode = async (
       const isWebQuery = await isQueryHaveWebsite(query)
       if (!isWebQuery) {
         const response = await questionModel.invoke([questionMessage])
-        query = response?.content?.toString() || message
-        query = removeReasoning(query)
+        query = resolveSearchQuery(message, response?.content?.toString())
       }
     } catch (error) {
       console.error("Error in questionModel.invoke:", error)
