@@ -200,11 +200,18 @@ async function* createOllamaStream(
     const lines = decoded.split("\n")
     extra = lines.pop() || ""
     for (const line of lines) {
+      let packet
       try {
-        yield JSON.parse(line)
+        packet = JSON.parse(line)
       } catch (e) {
         console.warn(`Received a non-JSON parseable chunk: ${line}`)
+        continue
       }
+      // Once streaming has started, Ollama reports failures in the response body.
+      if (typeof packet?.error === "string") {
+        throw new Error(`Ollama stream failed: ${packet.error}`)
+      }
+      yield packet
     }
   }
 }

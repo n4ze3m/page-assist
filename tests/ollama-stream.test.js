@@ -7,12 +7,37 @@ const { ChatOllama } = await import("../src/models/ChatOllama.ts")
 
 afterEach(() => mock.restore())
 
-function readChunks(...packets) {
+function mockStream(...packets) {
   const ndjson = packets.map((packet) => JSON.stringify(packet) + "\n").join("")
   spyOn(globalThis, "fetch").mockResolvedValue(new Response(ndjson))
-  const model = new ChatOllama({ model: "gpt-oss:20b" })
-  return Array.fromAsync(model._streamResponseChunks([], {}))
+  return new ChatOllama({ model: "gpt-oss:20b" })
 }
+
+function readChunks(...packets) {
+  return Array.fromAsync(mockStream(...packets)._streamResponseChunks([], {}))
+}
+
+test("surfaces an Ollama error after partial chat output", async () => {
+  const model = mockStream(
+    { done: false, message: { role: "assistant", content: "hel" } },
+    { error: "model runner stopped" }
+  )
+  const chunks = model._streamResponseChunks([], {})
+
+  expect((await chunks.next()).value.text).toBe("hel")
+  await expect(chunks.next()).rejects.toThrow("model runner stopped")
+})
+
+test("surfaces an Ollama error during legacy generation", async () => {
+  const model = mockStream(
+    { done: false, response: "hel" },
+    { error: "generation interrupted" }
+  )
+  const chunks = model._streamResponseChunksLegacy([], {})
+
+  expect((await chunks.next()).value.text).toBe("hel")
+  await expect(chunks.next()).rejects.toThrow("generation interrupted")
+})
 
 test("keeps a web search call and stats from a single final chat packet", async () => {
   const search = {
