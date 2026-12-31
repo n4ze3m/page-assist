@@ -50,6 +50,25 @@ npx -y supergateway --stdio "npx @playwright/mcp@latest" --port 8808 --cors --ou
 
 Then add `http://localhost:8808/mcp` as the server URL in MCP Settings.
 
+## Local Streamable HTTP Example (Chrome)
+
+[WebRouter](https://github.com/Nimbleway/webrouter) gives a tool-capable chat model web search and public page text without provider API keys. If you have [uv](https://docs.astral.sh/uv/getting-started/installation/), run this in a macOS or Linux terminal and leave it running while you use the tools:
+
+```bash
+env -i HOME="$HOME" PATH="$PATH" \
+  WEB_ROUTER_MCP_CWD_ENV=off WEB_ROUTER_MCP_REMEMBERED_ENV=off \
+  WEB_ROUTER_MCP_ALLOWED_ORIGINS=chrome-extension://jfgfiigpkhlkbnfnbobbkinehhfdhndo \
+  WEB_ROUTER_MCP_TOOLS=search,extract \
+  uvx --python '>=3.11' --from 'webrouter[mcp]==0.18.0' \
+  web-router-mcp --transport http --host 127.0.0.1 --port 8809
+```
+
+The command clears inherited provider keys and skips saved `.env` files. It listens on loopback and allows the Chrome Web Store build of Page Assist. If you use an unpacked build with a different ID, substitute the ID shown for Page Assist at `chrome://extensions`.
+
+In **Settings > MCP Settings**, add a server named `WebRouter` at `http://127.0.0.1:8809/mcp` with auth type **None**. Enable it from the MCP icon in your chat input. Try asking it to search for the official Python pathlib documentation, or to read and summarize `https://example.com/` using the extract tool.
+
+See the [WebRouter HTTP server documentation](https://docs.webrouter.net/mcp-server#serve-over-http-for-a-team) for more configuration options.
+
 ## Authentication
 
 Page Assist supports two authentication methods for MCP servers.
