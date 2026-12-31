@@ -19,6 +19,7 @@ import { concat } from "@langchain/core/utils/stream"
 import { getConfiguredMcpServers, createMcpClient } from "./client"
 import { getMcpMaxToolRounds, getWebFetchPrivateApproval } from "./limits"
 import { McpServer, McpToolExecutionMode } from "./types"
+import { sanitizeMcpServerName } from "./tool-name"
 import { updateMcpServer } from "@/db/dexie/mcp"
 import { isWebMcpServer, setWebMcpToolMode } from "@/services/webmcp"
 import {
@@ -827,7 +828,7 @@ export const runMcpNormalChatMode = async (
               const toolServer = configuredServers.find(
                 (candidate) =>
                   candidate.name === toolServerName ||
-                  candidate.name.replace(/\s+/g, "_") === toolServerName
+                  sanitizeMcpServerName(candidate.name) === toolServerName
               )
 
               const approval = await waitForMcpToolApproval({

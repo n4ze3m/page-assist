@@ -1,6 +1,7 @@
 import { DynamicStructuredTool } from "@langchain/core/tools"
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { normalizeMcpToolSchema } from "./tool-schema"
+import { sanitizeMcpServerName } from "./tool-name"
 import { McpServer } from "./types"
 import {
   createMcpActionInfo,
@@ -153,7 +154,7 @@ const createLangChainTool = ({
   remoteTool: any
   callbacks?: McpClientCallbacks
 }) => {
-  const sanitizedServerName = server.name.replace(/\s+/g, "_")
+  const sanitizedServerName = sanitizeMcpServerName(server.name)
   const prefixedToolName = `${sanitizedServerName}${MCP_TOOL_NAME_SEPARATOR}${remoteTool.name}`
 
   const resolveClient = async () => {
