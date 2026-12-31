@@ -1,0 +1,29 @@
+{
+    "extName": {
+        "message": "Page Assist - 로컬 AI 모델을 위한 웹 UI"
+    },
+    "extDescription": {
+        "message": "내 컴퓨터에서 실행 중인 AI 모델로 웹 서핑에 도움을 받으세요."
+    },
+    "openSidePanelToChat": {
+        "message": "사이드 패널을 열어 채팅하기"
+    },
+    "openOptionToChat": {
+        "message": "웹 UI를 열어 채팅하기"
+    },
+    "contextSummarize": {
+        "message": "요약"
+    },
+    "contextExplain": {
+        "message": "설명"
+    },
+    "contextRephrase": {
+        "message": "다르게 표현"
+    },
+    "contextTranslate": {
+        "message": "번역"
+    },
+    "contextCustom": {
+        "message": "사용자 지정"
+    }
+}
