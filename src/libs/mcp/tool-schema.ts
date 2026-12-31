@@ -133,9 +133,10 @@ const simplifyUnionSchemas = (schemas: Record<string, any>[]) => {
     {}
   )
 
-  const requiredLists = objectSchemas
-    .map((schema) => schema.required)
-    .filter(Array.isArray) as string[][]
+  // A branch without required fields makes all fields optional in that branch.
+  const requiredLists = objectSchemas.map((schema) =>
+    Array.isArray(schema.required) ? schema.required : []
+  )
 
   if (requiredLists.length > 1) {
     const [first, ...rest] = requiredLists
