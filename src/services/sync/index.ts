@@ -164,6 +164,11 @@ const stripSyncKeys = (data: any) => {
 
 export const buildLocalSnapshot = async () => {
   const data = await buildPageAssistExport(ALL_EXPORT_SECTIONS)
+  // Most settings written through plasmo's useStorage live in the sync
+  // storage area, and the shared exporter gates that area on the
+  // browser-sync toggle. A WebDAV backup must always contain both areas,
+  // otherwise settings are silently dropped from the snapshot.
+  data.storageSync = await browser.storage.sync.get()
   return stripSyncKeys(data)
 }
 
@@ -215,6 +220,11 @@ const pullSnapshot = async (davConfig: WebDAVConfig) => {
   }
   const remoteData = stripSyncKeys(JSON.parse(backupRaw))
   await importPageAssistDataFromObject(remoteData, ALL_EXPORT_SECTIONS)
+  // The shared importer skips the sync area when the browser-sync toggle
+  // is off; a WebDAV restore must always apply both storage areas.
+  if (remoteData?.storageSync && typeof remoteData.storageSync === "object") {
+    await browser.storage.sync.set(remoteData.storageSync)
+  }
   // Recompute the local hash after the import so a lossy import is not
   // detected as a local change on the next sync.
   const localHash = await hashSyncData(await buildLocalSnapshot())
