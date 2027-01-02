@@ -12,7 +12,8 @@ const chromeMV3Permissions = [
   "unlimitedStorage",
   "contextMenus",
   "tts",
-  "notifications"
+  "notifications",
+  "alarms"
 ]
 
 const firefoxMV2Permissions = [
@@ -24,6 +25,7 @@ const firefoxMV2Permissions = [
   "webRequest",
   "webRequestBlocking",
   "notifications",
+  "alarms",
   "http://*/*",
   "https://*/*",
   "file://*/*"

@@ -667,5 +667,65 @@
       "label": "Enable Memory Tool"
     }
   },
-  "mermaid": "Mermaid"
+  "mermaid": "Mermaid",
+  "sync": {
+    "title": "Sync",
+    "subheading": "Synchronize all Page Assist data (settings, prompts, models, knowledge bases and chats) between your devices through a WebDAV server.",
+    "enable": {
+      "label": "Enable automatic sync"
+    },
+    "server": {
+      "url": {
+        "label": "WebDAV server URL",
+        "placeholder": "https://example.com/remote.php/dav/files/username"
+      },
+      "username": {
+        "label": "Username"
+      },
+      "password": {
+        "label": "Password",
+        "hint": "The password is stored in the extension's local storage and is never included in the synchronized data. Consider using an app-specific password."
+      }
+    },
+    "actions": {
+      "save": "Save configuration",
+      "saved": "Configuration saved",
+      "test": "Test connection",
+      "testOk": "Connection successful",
+      "testFailed": "Connection failed: {{message}}",
+      "syncNow": "Sync now",
+      "forcePush": "Upload (erase server copy)",
+      "forcePull": "Download (erase local data)"
+    },
+    "autoSync": {
+      "label": "Automatic sync interval",
+      "off": "Disabled",
+      "interval": "Every {{count}} minutes"
+    },
+    "status": {
+      "title": "Status",
+      "lastSync": "Last sync: {{date}}",
+      "never": "Never synced",
+      "directionPush": "Last action: uploaded to server",
+      "directionPull": "Last action: downloaded from server",
+      "lastError": "Last error: {{message}}",
+      "upToDate": "Everything is up to date",
+      "pushed": "Local data uploaded to the server",
+      "pulled": "Server data downloaded to this device",
+      "conflict": "Conflict detected, please choose which version to keep",
+      "busy": "Another sync is already running",
+      "notConfigured": "Please configure the WebDAV server first",
+      "error": "Sync failed: {{message}}"
+    },
+    "conflict": {
+      "title": "Sync conflict detected",
+      "description": "This device and the WebDAV server both contain changes since the last sync. Choose which version to keep: the other one will be overwritten.",
+      "keepLocal": "Keep this device (upload)",
+      "keepRemote": "Use server version (download)"
+    },
+    "confirmPush": "This will overwrite the data on the server with this device's data. Continue?",
+    "confirmPull": "This will overwrite the data on this device with the server's data. Continue?",
+    "confirmOk": "Yes",
+    "confirmCancel": "No"
+  }
 }

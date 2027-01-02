@@ -6,6 +6,7 @@ import { getInitialConfig } from "@/services/action"
 import { getCustomCopilotPrompts, getCopilotPromptsEnabledState, type CustomCopilotPrompt } from "@/services/application"
 import { startMcpOAuthFlow, disconnectMcpOAuth } from "@/libs/mcp/oauth-flow"
 import { McpServerDb } from "@/db/dexie/mcp"
+import { initAutoSync } from "@/services/sync/auto"
 
 export default defineBackground({
   main() {
@@ -377,6 +378,7 @@ export default defineBackground({
     })
 
     initialize()
+    initAutoSync()
   },
   persistent: true
 })

@@ -11,6 +11,7 @@ import {
   BrainIcon,
   MousePointerClickIcon,
   PlugZapIcon,
+  RefreshCwIcon,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Link, useLocation } from "react-router-dom"
@@ -96,6 +97,12 @@ export const SettingsLayout = ({ children }: { children: React.ReactNode }) => {
                     icon={BrainIcon}
                     current={location.pathname}
                     beta
+                  />
+                  <LinkComponent
+                    href="/settings/sync"
+                    name={t("sync.title", "Sync")}
+                    icon={RefreshCwIcon}
+                    current={location.pathname}
                   />
                   <LinkComponent
                     href="/settings/model"

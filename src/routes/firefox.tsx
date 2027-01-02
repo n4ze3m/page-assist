@@ -21,6 +21,7 @@ const OptionRagSettings = lazy(() => import("./option-rag"))
 const OptionOpenAI = lazy(() => import("./option-settings-openai"))
 const OptionMCP = lazy(() => import("./option-settings-mcp"))
 const OptionMemory = lazy(() => import("./option-settings-memory"))
+const OptionSync = lazy(() => import("./option-settings-sync"))
 
 export const OptionRoutingFirefox = () => {
   return (
@@ -33,6 +34,7 @@ export const OptionRoutingFirefox = () => {
       <Route path="/settings/openai" element={<OptionOpenAI />} />
       <Route path="/settings/mcp" element={<OptionMCP />} />
       <Route path="/settings/memory" element={<OptionMemory />} />
+      <Route path="/settings/sync" element={<OptionSync />} />
       <Route path="/settings/share" element={<OptionShare />} />
       <Route path="/settings/knowledge" element={<OptionKnowledgeBase />} />
       <Route path="/settings/about" element={<OptionAbout />} />

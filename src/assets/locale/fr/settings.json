@@ -644,5 +644,65 @@
     "enableMemoryTool": {
       "label": "Activer l'outil de mémoire"
     }
+  },
+  "sync": {
+    "title": "Synchronisation",
+    "subheading": "Synchronisez toutes les données de Page Assist (réglages, prompts, modèles, bases de connaissances et discussions) entre vos appareils via un serveur WebDAV.",
+    "enable": {
+      "label": "Activer la synchronisation automatique"
+    },
+    "server": {
+      "url": {
+        "label": "URL du serveur WebDAV",
+        "placeholder": "https://exemple.com/remote.php/dav/files/utilisateur"
+      },
+      "username": {
+        "label": "Nom d'utilisateur"
+      },
+      "password": {
+        "label": "Mot de passe",
+        "hint": "Le mot de passe est stocké dans le stockage local de l'extension et n'est jamais inclus dans les données synchronisées. Envisagez d'utiliser un mot de passe dédié."
+      }
+    },
+    "actions": {
+      "save": "Enregistrer la configuration",
+      "saved": "Configuration enregistrée",
+      "test": "Tester la connexion",
+      "testOk": "Connexion réussie",
+      "testFailed": "Échec de la connexion : {{message}}",
+      "syncNow": "Synchroniser",
+      "forcePush": "Envoyer (écrase la copie serveur)",
+      "forcePull": "Récupérer (écrase les données locales)"
+    },
+    "autoSync": {
+      "label": "Intervalle de synchronisation automatique",
+      "off": "Désactivé",
+      "interval": "Toutes les {{count}} minutes"
+    },
+    "status": {
+      "title": "État",
+      "lastSync": "Dernière sync : {{date}}",
+      "never": "Jamais synchronisé",
+      "directionPush": "Dernière action : envoi vers le serveur",
+      "directionPull": "Dernière action : récupération depuis le serveur",
+      "lastError": "Dernière erreur : {{message}}",
+      "upToDate": "Tout est à jour",
+      "pushed": "Données locales envoyées vers le serveur",
+      "pulled": "Données du serveur récupérées sur cet appareil",
+      "conflict": "Conflit détecté, veuillez choisir la version à conserver",
+      "busy": "Une autre synchronisation est en cours",
+      "notConfigured": "Veuillez d'abord configurer le serveur WebDAV",
+      "error": "Échec de la sync : {{message}}"
+    },
+    "conflict": {
+      "title": "Conflit de synchronisation détecté",
+      "description": "Cet appareil et le serveur WebDAV contiennent tous les deux des modifications depuis la dernière sync. Choisissez la version à conserver : l'autre sera écrasée.",
+      "keepLocal": "Garder cet appareil (envoyer)",
+      "keepRemote": "Utiliser la version du serveur (récupérer)"
+    },
+    "confirmPush": "Cela écrasera les données du serveur avec celles de cet appareil. Continuer ?",
+    "confirmPull": "Cela écrasera les données de cet appareil avec celles du serveur. Continuer ?",
+    "confirmOk": "Oui",
+    "confirmCancel": "Non"
   }
 }
