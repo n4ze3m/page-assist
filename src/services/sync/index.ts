@@ -235,6 +235,9 @@ const pullSnapshot = async (davConfig: WebDAVConfig) => {
 
 const notifySyncConflict = async () => {
   try {
+    // The notifications API is not available on every platform
+    // (e.g. Firefox for Android); the in-app conflict banner still works.
+    if (!browser.notifications) return
     await browser.notifications.create(SYNC_CONFLICT_NOTIFICATION_ID, {
       type: "basic",
       iconUrl: browser.runtime.getURL("/icon/128.png"),

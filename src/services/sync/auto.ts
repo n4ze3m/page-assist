@@ -27,6 +27,9 @@ const runAutoSyncThrottled = async () => {
 
 export const refreshSyncAlarm = async () => {
   try {
+    // The alarms API is not available on every platform (e.g. some
+    // mobile browsers); skip scheduling there.
+    if (!browser.alarms) return
     const config = await getSyncConfig()
     if (config.enabled && isSyncConfigured(config) && config.autoInterval > 0) {
       await browser.alarms.create(SYNC_ALARM_NAME, {
@@ -45,19 +48,25 @@ export const initAutoSync = () => {
     runAutoSyncThrottled()
   })
 
-  browser.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === SYNC_ALARM_NAME) {
-      runAutoSyncThrottled()
-    }
-  })
+  // Guard platform-specific APIs so a missing API never breaks the
+  // background initialization (e.g. Firefox for Android).
+  if (browser.alarms?.onAlarm) {
+    browser.alarms.onAlarm.addListener((alarm) => {
+      if (alarm.name === SYNC_ALARM_NAME) {
+        runAutoSyncThrottled()
+      }
+    })
+  }
 
-  browser.notifications.onClicked.addListener((notificationId) => {
-    if (notificationId === SYNC_CONFLICT_NOTIFICATION_ID) {
-      browser.tabs.create({
-        url: browser.runtime.getURL("/options.html#/settings/sync")
-      })
-    }
-  })
+  if (browser.notifications?.onClicked) {
+    browser.notifications.onClicked.addListener((notificationId) => {
+      if (notificationId === SYNC_CONFLICT_NOTIFICATION_ID) {
+        browser.tabs.create({
+          url: browser.runtime.getURL("/options.html#/settings/sync")
+        })
+      }
+    })
+  }
 
   refreshSyncAlarm()
 
