@@ -129,7 +129,7 @@ export const getAllOpenAIModels = async ({
 
       const data = await resGoogle.json()
       return data.models.map(model => ({
-        id: model.name.replace(/^models\//, ""),
+        id: model.name,
         name: model.name.replace(/^models\//, ""),
       })) as Model[]
     }
