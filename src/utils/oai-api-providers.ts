@@ -238,5 +238,11 @@ export const OAI_API_PROVIDERS: OAIApiProvider[] = [
     value: "protoface",
     baseUrl: "https://llm.protoface.com/v1",
     apiKeyUrl: "https://app.protoface.com/api-keys"
+  },
+  {
+    label: "HIPS",
+    value: "hips",
+    baseUrl: "https://ai.hips.com/v1",
+    apiKeyUrl: "https://console.hips.com"
   }
 ]

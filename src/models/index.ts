@@ -248,6 +248,9 @@ export const pageAssistModel = async ({
       })
     }
 
+    // HIPS reads the effort from `reasoning_effort`
+    const isHips = providerInfo.provider === "hips"
+
     return new CustomChatOpenAI({
       modelName: modelInfo.model_id,
       openAIApiKey: providerInfo.apiKey || "temp",
@@ -257,6 +260,10 @@ export const pageAssistModel = async ({
       modelKwargs: {
         ...(modelConfig?.topK && { top_k: topK }),
         ...(modelConfig?.minP && { min_p: minP }),
+        ...(isHips &&
+          modelConfig.reasoningEffort && {
+            reasoning_effort: modelConfig.reasoningEffort
+          }),
         ...customBodyParams
       },
       configuration: {
@@ -266,7 +273,9 @@ export const pageAssistModel = async ({
           headers: providerInfo?.headers || []
         })
       },
-      reasoning_effort: modelConfig?.reasoningEffort as any
+      reasoning_effort: isHips
+        ? undefined
+        : (modelConfig?.reasoningEffort as any)
     }) as any
   }
 
