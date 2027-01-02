@@ -146,6 +146,15 @@ export const getAllOpenAIModels = async ({
       })) as Model[]
     }
 
+    // HIPS lists every kind of model here, so keep the kind asked for
+    if (baseUrl === "https://ai.hips.com/v1") {
+      const data = (await res.json()) as {
+        data: (Model & { hips?: { task?: string } })[]
+      }
+      const task = modelType === "embedding" ? "embedding" : "chat"
+      return data.data.filter((model) => model.hips?.task === task)
+    }
+
     const data = (await res.json()) as { data: Model[] }
 
     return data.data

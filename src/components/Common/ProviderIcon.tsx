@@ -8,6 +8,7 @@ import { TogtherMonoIcon } from "../Icons/Togther"
 import { OpenRouterIcon } from "../Icons/OpenRouter"
 import { OrcaRouterIcon } from "../Icons/OrcaRouter"
 import { LLamaFile } from "../Icons/Llamafile"
+import { HipsIcon } from "../Icons/Hips"
 import { GeminiIcon } from "../Icons/GeminiIcon"
 import { MistarlIcon } from "../Icons/Mistral"
 import { DeepSeekIcon } from "../Icons/DeepSeek"
@@ -136,6 +137,8 @@ export const ProviderIcons = ({
       return <CpuIcon className={className} />
     case "trueopen":
       return <TrueOpenIcon className={className} />
+    case "hips":
+      return <HipsIcon className={className} />
     default:
       return <OllamaIcon className={className} />
   }
