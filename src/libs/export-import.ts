@@ -100,7 +100,7 @@ export const ALL_EXPORT_SECTIONS: ExportSection[] = [
   "storageSync"
 ]
 
-export const exportPageAssistData = async (
+export const buildPageAssistExport = async (
   sections: ExportSection[] = ALL_EXPORT_SECTIONS
 ) => {
   const wants = (s: ExportSection) => sections.includes(s)
@@ -136,6 +136,13 @@ export const exportPageAssistData = async (
       : {}
   }
 
+  return data
+}
+
+export const exportPageAssistData = async (
+  sections: ExportSection[] = ALL_EXPORT_SECTIONS
+) => {
+  const data = await buildPageAssistExport(sections)
   const dataStr = JSON.stringify(data, null, 2)
 
   const blob = new Blob([dataStr], { type: "application/json" })

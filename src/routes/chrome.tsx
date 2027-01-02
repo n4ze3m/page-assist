@@ -16,6 +16,7 @@ import OptionWebMcp from "./option-settings-webmcp"
 import OptionOpenAI from "./option-settings-openai"
 import OptionMCP from "./option-settings-mcp"
 import OptionMemory from "./option-settings-memory"
+import OptionSync from "./option-settings-sync"
 import SidepanelSettingsOpenAI from "./sidepanel-settings-openai"
 import SidepanelSettingsModel from "./sidepanel-settings-model"
 import SidepanelSettingsPrompt from "./sidepanel-settings-prompt"
@@ -34,6 +35,7 @@ export const OptionRoutingChrome = () => {
       <Route path="/settings/openai" element={<OptionOpenAI />} />
       <Route path="/settings/mcp" element={<OptionMCP />} />
       <Route path="/settings/memory" element={<OptionMemory />} />
+      <Route path="/settings/sync" element={<OptionSync />} />
       <Route path="/settings/share" element={<OptionShare />} />
       <Route path="/settings/knowledge" element={<OptionKnowledgeBase />} />
       <Route path="/settings/rag" element={<OptionRagSettings />} />
