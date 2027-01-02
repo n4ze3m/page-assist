@@ -110,7 +110,8 @@ const apiPerplexitySearch = async (perplexityApiKey: string, query: string) => {
       }),
       headers: {
         Authorization: `Bearer ${perplexityApiKey}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "X-Pplx-Integration": "page-assist"
       }
     })
 
